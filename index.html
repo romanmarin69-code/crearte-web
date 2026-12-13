@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>crearte. | Agencia de comunicación y marketing</title>
+<meta name="description" content="crearte. es una agencia de comunicación de Concepción del Uruguay, Entre Ríos. Redes, contenido, fotos, reels y estrategia para que tu marca se vea profesional y crezca.">
+<meta name="theme-color" content="#F3F1EE">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="crearte. | Tu marca tiene algo que decir">
+<meta property="og:description" content="Redes, contenido y producción audiovisual para marcas de Entre Ríos.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/logo/crearte-personaje-amarillo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/crearte-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bsd-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/albert-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/hero/d/f001.webp" as="image">
+<style>
+@font-face{font-family:"crearte Sans";src:url(fonts/crearte-sans.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"BSD";src:url(fonts/bsd-black.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"BSD";src:url(fonts/bsd-bold.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Albert";src:url(fonts/albert-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Albert";src:url(fonts/albert-medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Albert";src:url(fonts/albert-semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{
+  --papel:#FDFCFC;--vereda:#F3F1EE;--hormigon:#D8D5CF;--gris:#6B6862;--asfalto:#121315;--amarillo:#FFCC00;--rojo:#E6232A;--wa:#25D366;
+  --f-own:"crearte Sans","Albert",system-ui,sans-serif;--f-d:"BSD","Albert",Impact,sans-serif;--f-b:"Albert",system-ui,-apple-system,sans-serif;
+  --gut:clamp(20px,4.4vw,72px);--ease:cubic-bezier(.2,.7,.1,1)
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--vereda)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--vereda);color:var(--asfalto);font-family:var(--f-b);font-size:clamp(16px,1.05vw,18px);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,canvas{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--asfalto);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-60px;z-index:200;background:var(--asfalto);color:var(--papel);padding:10px 16px;border-radius:999px;text-decoration:none}
+.skip:focus{top:12px}
+
+/* ---------- loader ---------- */
+.loader{position:fixed;inset:0;z-index:150;background:var(--vereda) url(img/bg/revoque-liso.webp) center/cover;display:grid;place-items:center}
+.loader .in{width:min(420px,72vw)}
+.loader .road{position:relative;height:3px;background:rgba(18,19,21,.12);border-radius:3px}
+.loader .road i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--asfalto);border-radius:3px}
+.loader .duck{position:absolute;bottom:6px;left:0;width:46px;transform:translateX(-50%)}
+.loader .pct{display:flex;justify-content:space-between;margin-top:14px;font-family:var(--f-d);font-weight:800;font-size:14px;letter-spacing:.08em}
+.loader .pct span:first-child{font-family:var(--f-own);letter-spacing:0;font-size:17px}
+.no-js .loader{display:none}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:18px var(--gut);pointer-events:none;transition:transform .5s var(--ease)}
+.nav>*{pointer-events:auto}
+.nav .brand{display:block;width:clamp(118px,11vw,156px)}
+.nav .brand{position:relative}
+.nav .brand img{width:100%;height:auto;transition:opacity .4s}
+.nav .brand .on-dark{position:absolute;left:0;top:0;opacity:0}
+.nav.dark .brand .on-dark{opacity:1}.nav.dark .brand .on-light{opacity:0}
+.nav .links{display:flex;gap:6px;align-items:center;background:rgba(253,252,252,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(18,19,21,.08);border-radius:999px;padding:5px}
+.nav .links a{font-weight:600;font-size:14px;text-decoration:none;padding:9px 15px;border-radius:999px;transition:background .25s}
+.nav .links a:hover{background:rgba(18,19,21,.07)}
+.nav .links .wa-pill{display:inline-flex;align-items:center;gap:8px;background:var(--asfalto);color:var(--papel);padding:9px 16px 9px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.nav .links .wa-pill svg{width:18px;height:18px;fill:var(--wa)}
+.nav.hide{transform:translateY(-120%)}
+@media (max-width:760px){.nav .links a:not(.wa-pill){display:none}.nav{padding:14px var(--gut)}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:420svh;background:var(--amarillo)}
+.hero-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#cfccc6}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+.hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(253,252,252,.0) 45%,rgba(243,241,238,.72) 100%)}
+.hero-copy{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(28px,7svh,72px);display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px}
+.hero h1{margin:0;font-family:var(--f-own);font-weight:400;font-size:clamp(46px,8.4vw,148px);line-height:.9;letter-spacing:-.01em;max-width:11ch}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.hero h1 .w>span{display:inline-block}
+.hero .side{max-width:30ch;font-size:clamp(14px,1.05vw,17px);font-weight:500;color:#2a2b2e;padding-bottom:12px}
+.hero .side b{display:block;font-family:var(--f-d);font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-bottom:8px}
+.scroll-cue{position:absolute;left:50%;top:clamp(84px,14svh,140px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--f-d);font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(18,19,21,.75)}
+.scroll-cue i{display:block;width:1px;height:46px;background:linear-gradient(rgba(18,19,21,.7),rgba(18,19,21,0));transform-origin:top;animation:cue 1.8s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.hero-yellow{position:absolute;inset:0;background:var(--amarillo);opacity:0;pointer-events:none}
+.hero-hud{position:absolute;right:var(--gut);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:var(--f-d);font-weight:800;font-size:12px;letter-spacing:.14em;color:rgba(18,19,21,.6)}
+.hero-hud .bar{width:2px;height:120px;background:rgba(18,19,21,.14);position:relative;border-radius:2px}
+.hero-hud .bar i{position:absolute;left:0;right:0;top:0;height:0;background:var(--asfalto);border-radius:2px}
+@media (max-width:760px){.fab{width:52px;height:52px}.fab svg{width:28px;height:28px}.tun-count{right:auto;left:var(--gut)}.hero .side b{color:#2a2b2e}.hero-shade{background:linear-gradient(180deg,rgba(253,252,252,0) 35%,rgba(243,241,238,.86) 100%)}.hero-copy{grid-template-columns:1fr}.hero .side{padding-bottom:0}.hero-hud{display:none}.hero h1{font-size:clamp(44px,13vw,80px)}}
+
+/* ---------- manifiesto ---------- */
+.mani{position:relative;height:260svh;background:var(--amarillo);margin-top:-1px}
+.mani-stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut);overflow:hidden}
+.mani .lbl{font-family:var(--f-d);font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 clamp(18px,3svh,34px)}
+.mani p.big{margin:0;font-family:var(--f-d);font-weight:900;font-size:clamp(40px,6.6vw,118px);line-height:.94;letter-spacing:-.005em;text-transform:uppercase;max-width:17ch}
+.mani p.big .wd{opacity:.16;display:inline-block;margin-right:.18em}
+.mani .duck-run{position:absolute;right:var(--gut);bottom:clamp(24px,6svh,60px);width:clamp(70px,8vw,120px)}
+.mani .sub{margin:clamp(20px,4svh,40px) 0 0;max-width:46ch;font-size:clamp(16px,1.3vw,21px);font-weight:500}
+.mani .sub em{font-style:normal;background:var(--asfalto);color:var(--amarillo);padding:0 .3em;border-radius:4px}
+
+/* ---------- tunnel ---------- */
+.tunnel{position:relative;height:700svh;background:var(--vereda)}
+.tun-stage{position:sticky;top:0;height:100svh;overflow:hidden;perspective:900px;perspective-origin:50% 50%;background:#e9e6e1 url(img/bg/hormigon-claro.webp) center/cover}
+.tun-stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(243,241,238,0) 0%,rgba(233,230,225,.55) 70%,rgba(220,216,210,.9) 100%);pointer-events:none;z-index:3}
+.world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.pane{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform,opacity}
+.pane.word{width:min(86vw,9.5em);text-align:center;font-family:var(--f-d);font-weight:900;text-transform:uppercase;font-size:clamp(54px,8.4vw,160px);line-height:.86;color:var(--asfalto)}
+.pane.word small{display:block;font-family:var(--f-b);font-weight:600;font-size:clamp(15px,1.15vw,19px);letter-spacing:0;text-transform:none;line-height:1.4;max-width:30ch;margin:18px auto 0;color:#33342f}
+.pane.word.y span{background:var(--amarillo);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pane.ph{width:clamp(240px,30vw,520px);aspect-ratio:16/9;border-radius:6px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(18,19,21,.45)}
+.pane.ph.v{aspect-ratio:4/5;width:clamp(200px,20vw,340px)}
+.pane.ph img{width:100%;height:100%;object-fit:cover}
+.tun-head{position:absolute;left:var(--gut);top:clamp(80px,13svh,130px);z-index:4;font-family:var(--f-d);font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+.tun-head span{display:block;font-family:var(--f-own);font-size:clamp(22px,2.2vw,34px);letter-spacing:0;text-transform:none;margin-top:6px}
+.tun-count{position:absolute;right:var(--gut);bottom:clamp(24px,5svh,48px);z-index:4;font-family:var(--f-d);font-weight:900;font-size:clamp(40px,5vw,84px);line-height:1}
+.tun-count small{font-size:.35em;vertical-align:top;color:var(--gris)}
+
+/* ---------- equipo (mask zoom) ---------- */
+.equipo{position:relative;background:var(--asfalto);color:var(--papel)}
+.eq-intro{position:relative;height:260svh}
+.eq-stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+.eq-scene{position:absolute;inset:0;background:var(--vereda) url(img/bg/sombra-ventana.webp) center/cover;will-change:transform}
+.eq-scene .duo{position:absolute;right:clamp(10px,7vw,140px);bottom:-2svh;height:84svh;display:flex;align-items:flex-end;gap:clamp(0px,1vw,20px)}
+.eq-scene .duo img{height:100%;width:auto;filter:drop-shadow(0 24px 24px rgba(18,19,21,.22))}
+.eq-scene .duo .c1{height:94%}
+@media (max-width:760px){.eq-scene .duo{left:50%;right:auto;transform:translateX(-50%);height:62svh}.eq-cap{bottom:auto;top:max(12svh,84px)}}
+.eq-mask{position:absolute;inset:0;z-index:2;background:#0c0d0e;mix-blend-mode:multiply;display:grid;place-items:center;will-change:transform;pointer-events:none}
+.eq-mask h2{margin:0;font-family:var(--f-own);font-weight:400;font-size:clamp(96px,26vw,420px);line-height:.8;color:#fff;display:flex;letter-spacing:-.02em}
+.eq-mask h2 span{display:inline-block}
+.eq-cap{position:absolute;left:var(--gut);right:var(--gut);bottom:max(6svh,36px);z-index:3;color:var(--asfalto);font-family:var(--f-own);font-size:clamp(30px,4.6vw,72px);line-height:.95;max-width:14ch}
+.eq-sub{position:absolute;bottom:max(12svh,80px);left:0;right:0;z-index:4;text-align:center;font-family:var(--f-d);font-weight:800;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--amarillo)}
+.eq-flash{position:absolute;inset:0;z-index:5;background:var(--amarillo);opacity:0;pointer-events:none}
+.no-anim .eq-mask{display:none}
+
+.people{position:relative;background:var(--vereda) url(img/bg/revoque-liso.webp) center/cover;color:var(--asfalto);padding:clamp(80px,14svh,160px) var(--gut) clamp(60px,10svh,120px)}
+.people-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:clamp(40px,7svh,80px)}
+.people-head h3{margin:0;font-family:var(--f-d);font-weight:900;font-size:clamp(44px,6vw,104px);line-height:.9;text-transform:uppercase;max-width:12ch}
+.people-head p{margin:0;max-width:36ch;font-weight:500;color:#34352f}
+.person{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,90px);align-items:center;margin-bottom:clamp(70px,12svh,150px)}
+.person:nth-child(even){grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+.person:nth-child(even) .frame{order:2}
+.frame{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:#dedad4;box-shadow:0 50px 90px -40px rgba(18,19,21,.55)}
+.frame>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame .real{z-index:2;will-change:clip-path}
+.frame .toon{z-index:1;background:linear-gradient(#dadad5,#e6e5e0)}
+.frame .toon video,.frame .toon img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.frame .tag{position:absolute;inset:auto auto 14px 14px;z-index:3;width:auto;height:auto;display:inline-flex;gap:8px;align-items:center;background:rgba(253,252,252,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:7px 13px;font-family:var(--f-d);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.frame .tag i{width:8px;height:8px;border-radius:50%;background:var(--amarillo);box-shadow:0 0 0 2px var(--asfalto)}
+.frame .swap{position:absolute;inset:14px 14px auto auto;z-index:3;width:auto;height:auto;background:var(--asfalto);color:var(--papel);border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px}
+.who .role{font-family:var(--f-d);font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--gris);margin:0 0 10px}
+.who h4{margin:0 0 18px;font-family:var(--f-d);font-weight:900;font-size:clamp(48px,6.4vw,118px);line-height:.86;text-transform:uppercase}
+.who h4 .ln{display:block;overflow:hidden}
+.who h4 .ln>span{display:block}
+.who p{margin:0 0 14px;max-width:48ch;color:#2c2d2a}
+.who .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px;padding:0;list-style:none}
+.who .chips li{border:1px solid rgba(18,19,21,.18);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;background:rgba(253,252,252,.55)}
+.who .ig{display:inline-flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--amarillo);padding-bottom:2px}
+.who .ig svg{width:18px;height:18px}
+@media (max-width:860px){.person,.person:nth-child(even){grid-template-columns:1fr}.person:nth-child(even) .frame{order:0}.people-head{flex-direction:column;align-items:start}.frame{max-width:520px}}
+
+/* ---------- misión / visión ---------- */
+.mv{position:relative;background:var(--asfalto);color:var(--papel);padding:clamp(90px,16svh,180px) var(--gut)}
+.mv-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,110px)}
+.mv h3{margin:0 0 18px;font-family:var(--f-d);font-weight:800;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--amarillo)}
+.mv p{margin:0;font-family:var(--f-own);font-size:clamp(26px,2.8vw,48px);line-height:1.08}
+.mv p .ln{display:block;overflow:hidden}
+.mv p .ln>span{display:block}
+.mv .goal{grid-column:1/-1;border-top:1px solid rgba(253,252,252,.16);padding-top:clamp(30px,5svh,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,80px)}
+.mv .goal p{font-family:var(--f-b);font-size:clamp(17px,1.4vw,22px);line-height:1.5;color:rgba(253,252,252,.86)}
+@media (max-width:860px){.mv-grid,.mv .goal{grid-template-columns:1fr}}
+
+/* ---------- packs (stacked deck) ---------- */
+.packs{position:relative;background:var(--vereda) url(img/bg/papel-algodon.webp) center/cover;padding:clamp(90px,15svh,170px) var(--gut) clamp(40px,8svh,90px)}
+.packs-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;margin-bottom:clamp(30px,6svh,70px)}
+.packs-head h2{margin:0;font-family:var(--f-d);font-weight:900;font-size:clamp(56px,9vw,170px);line-height:.85;text-transform:uppercase}
+.packs-head p{margin:0;max-width:32ch;font-weight:500}
+.deck{position:relative}
+.card{position:sticky;top:clamp(70px,11svh,110px);min-height:min(78svh,680px);margin-bottom:clamp(24px,4svh,44px);border-radius:18px;padding:clamp(26px,3.6vw,56px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,70px);transform-origin:50% 0;will-change:transform;box-shadow:0 -20px 60px -30px rgba(18,19,21,.35)}
+.card.c1{background:var(--papel)}
+.card.c2{background:var(--amarillo)}
+.card.c3{background:var(--asfalto);color:var(--papel)}
+.card .num{font-family:var(--f-d);font-weight:900;font-size:clamp(14px,1vw,16px);letter-spacing:.16em}
+.card h3{margin:clamp(14px,3svh,40px) 0 12px;font-family:var(--f-d);font-weight:900;font-size:clamp(64px,10vw,190px);line-height:.8;text-transform:uppercase}
+.card .tagline{margin:0;font-family:var(--f-own);font-size:clamp(22px,2.2vw,36px);line-height:1.05;max-width:18ch}
+.card .best{display:inline-flex;align-items:center;gap:8px;margin-left:12px;background:var(--asfalto);color:var(--amarillo);border-radius:999px;padding:6px 12px;font-family:var(--f-d);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;vertical-align:middle}
+.card ul{list-style:none;margin:0;padding:0;align-self:center}
+.card li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:13px 0;border-bottom:1px solid currentColor;border-color:rgba(18,19,21,.14);font-weight:500;font-size:clamp(15px,1.15vw,19px)}
+.card.c3 li{border-color:rgba(253,252,252,.16)}
+.card li svg{width:20px;height:20px;margin-top:3px}
+.card li.opt{color:var(--gris);font-weight:400;font-size:.92em}
+.card.c3 li.opt{color:rgba(253,252,252,.6)}
+.card .cta{display:inline-flex;align-items:center;gap:12px;margin-top:clamp(22px,4svh,40px);background:var(--asfalto);color:var(--papel);border-radius:999px;padding:16px 22px 16px 18px;font-weight:600;font-size:16px;transition:transform .35s var(--ease)}
+.card .cta:hover{transform:translateY(-2px)}
+.card.c3 .cta{background:var(--amarillo);color:var(--asfalto)}
+.card .cta svg.wa{width:22px;height:22px;fill:var(--wa)}
+.card .cta .arr{font-size:18px;line-height:1}
+.card .left{display:flex;flex-direction:column}
+.card .left .sp{flex:1}
+@media (max-width:860px){.card{grid-template-columns:1fr;min-height:auto;position:relative;top:auto}.packs-head{grid-template-columns:1fr}}
+
+/* ---------- adicionales ---------- */
+.extra{position:relative;background:var(--vereda);padding:clamp(70px,12svh,140px) 0;overflow:hidden}
+.extra-head{padding:0 var(--gut);display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;margin-bottom:clamp(30px,6svh,60px)}
+.extra-head h2{margin:0;font-family:var(--f-d);font-weight:900;font-size:clamp(44px,6vw,108px);line-height:.88;text-transform:uppercase}
+.extra-head p{margin:0;font-family:var(--f-own);font-size:clamp(22px,2vw,32px);line-height:1.1;max-width:18ch}
+.belt{display:flex;white-space:nowrap;will-change:transform;padding:10px 0}
+.belt .it{display:inline-flex;align-items:center;gap:18px;margin-right:18px;border-radius:999px;padding:16px 28px;font-family:var(--f-d);font-weight:900;font-size:clamp(28px,3.6vw,62px);text-transform:uppercase;line-height:1}
+.belt.b1 .it{background:var(--asfalto);color:var(--papel)}
+.belt.b1 .it:nth-child(3n+2){background:var(--amarillo);color:var(--asfalto)}
+.belt.b2 .it{background:transparent;border:2px solid var(--asfalto)}
+.belt.b2 .it:nth-child(4n+1){background:var(--papel)}
+.belt .it img{width:.9em;height:auto}
+@media (max-width:760px){.extra-head{grid-template-columns:1fr}}
+
+/* ---------- cierre ---------- */
+.close{position:relative;height:240svh;background:var(--amarillo)}
+.close-stage{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;background:var(--amarillo) url(img/bg/revoque-franja-amarilla.webp) center/cover}
+.close-stage::before{content:"";position:absolute;inset:0;background:rgba(255,204,0,.55);mix-blend-mode:multiply;pointer-events:none}
+.close .line{position:relative;white-space:nowrap;font-family:var(--f-own);font-size:clamp(90px,17vw,330px);line-height:.86;will-change:transform}
+.close .line.l2{color:transparent;-webkit-text-stroke:2px var(--asfalto)}
+.close .rider{position:absolute;left:0;top:50%;width:clamp(110px,13vw,230px);z-index:2;will-change:transform}
+.close .end{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(30px,7svh,70px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;z-index:3}
+.close .end p{margin:0;max-width:30ch;font-weight:600;font-size:clamp(16px,1.3vw,20px)}
+.btn-wa{display:inline-flex;align-items:center;gap:12px;background:var(--asfalto);color:var(--papel);border-radius:999px;padding:18px 26px 18px 20px;font-weight:600;font-size:17px;transition:transform .35s var(--ease)}
+.btn-wa:hover{transform:translateY(-2px)}
+.btn-wa svg{width:24px;height:24px;fill:var(--wa)}
+
+/* ---------- footer ---------- */
+footer{background:var(--asfalto);color:rgba(253,252,252,.78);padding:clamp(50px,9svh,90px) var(--gut) 32px}
+.f-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(253,252,252,.12)}
+.f-top img{width:clamp(170px,18vw,260px);height:auto}
+.f-top p{margin:16px 0 0;max-width:34ch}
+.f-top h5{margin:0 0 12px;font-family:var(--f-d);font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amarillo)}
+.f-top ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.f-top a{text-decoration:none}
+.f-top a:hover{color:var(--papel)}
+.f-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;font-size:13px}
+@media (max-width:760px){.f-top{grid-template-columns:1fr}}
+
+/* ---------- floating WhatsApp ---------- */
+.fab{position:fixed;right:clamp(16px,2.4vw,30px);bottom:clamp(16px,2.4vw,30px);z-index:70;width:60px;height:60px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 14px 30px -10px rgba(0,0,0,.45);transition:transform .35s var(--ease)}
+.fab:hover{transform:scale(1.06)}
+.fab.off{transform:scale(0);pointer-events:none}
+.fab svg{width:32px;height:32px;fill:#fff}
+.toast{position:fixed;left:50%;bottom:28px;z-index:80;transform:translate(-50%,140%);background:var(--asfalto);color:var(--papel);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;transition:transform .45s var(--ease);pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0)}
+
+/* ---------- reduced motion ---------- */
+.no-anim .tun-stage ul.sr{position:relative;width:auto;height:auto;clip:auto;white-space:normal;overflow:visible;z-index:4;list-style:none;margin:0;padding:30svh var(--gut) 10svh;display:grid;gap:10px;font-family:var(--f-d);font-weight:900;font-size:clamp(36px,6vw,90px);line-height:.95;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){
+  .hero,.mani,.tunnel,.eq-intro,.close{height:auto}
+  .hero-stage,.mani-stage,.tun-stage,.eq-stage,.close-stage{position:relative;min-height:100svh}
+  .scroll-cue i{animation:none}
+}
+</style>
+</head>
+<body class="no-js">
+<a class="skip" href="#packs">Ir a los packs</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+  <symbol id="ig" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M7 2.8h10A4.2 4.2 0 0 1 21.2 7v10a4.2 4.2 0 0 1-4.2 4.2H7A4.2 4.2 0 0 1 2.8 17V7A4.2 4.2 0 0 1 7 2.8Z"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="ok" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".12"/><path d="M6 10.4l2.6 2.6L14.2 7.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="plus" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/><path d="M10 6v8M6 10h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="in">
+    <div class="road"><i id="ldBar"></i><img class="duck" id="ldDuck" src="img/logo/crearte-personaje-amarillo.svg" alt=""></div>
+    <div class="pct"><span>preparando la calle</span><span id="ldPct">0%</span></div>
+  </div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="crearte, volver al inicio"><img class="on-light" src="img/logo/crearte-logo-completo-patito-negro.svg" alt="crearte." width="156" height="51"><img class="on-dark" src="img/logo/crearte-logo-completo-patito-blanco.svg" alt="" width="156" height="51"></a>
+  <nav class="links" aria-label="Secciones">
+    <a href="#nosotros">Nosotros</a>
+    <a href="#equipo">Equipo</a>
+    <a href="#packs">Packs</a>
+    <button class="wa-pill" type="button" data-wa><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp</button>
+  </nav>
+</header>
+
+<main id="top">
+<!-- HERO: scroll-driven camera into the facade -->
+<section class="hero" id="hero" aria-label="Portada">
+  <div class="hero-stage">
+    <canvas id="heroCv" role="img" aria-label="La fachada de crearte en una calle con llovizna; la cámara avanza hacia el pato amarillo del logo"></canvas>
+    <div class="hero-shade"></div>
+    <div class="scroll-cue" id="cue"><span>Deslizá</span><i></i></div>
+    <div class="hero-hud" aria-hidden="true"><span id="hudN">00</span><div class="bar"><i id="hudBar"></i></div><span>Calle</span></div>
+    <div class="hero-copy" id="heroCopy">
+      <h1 id="heroH"><span class="w"><span>tu</span></span> <span class="w"><span>marca</span></span> <span class="w"><span>tiene</span></span> <span class="w"><span>algo</span></span> <span class="w"><span>que</span></span> <span class="w"><span>decir.</span></span></h1>
+      <p class="side"><b>Agencia de comunicación</b>Redes, contenido y producción audiovisual para marcas de Concepción del Uruguay y toda la región.</p>
+    </div>
+    <div class="hero-yellow" id="heroY"></div>
+  </div>
+</section>
+
+<!-- MANIFIESTO -->
+<section class="mani" id="nosotros" aria-labelledby="mani-l">
+  <div class="mani-stage">
+    <p class="lbl" id="mani-l">Qué hacemos</p>
+    <p class="big" id="maniTxt">Acompañamos a emprendimientos, empresas, instituciones y marcas personales a comunicar lo que son.</p>
+    <p class="sub" id="maniSub">Con <em>estrategia, contenido y producción audiovisual</em> que ordenan tu presencia digital y fortalecen el vínculo con tu público.</p>
+    <img class="duck-run" id="maniDuck" src="img/logo/crearte-personaje-amarillo.svg" alt="" aria-hidden="true">
+  </div>
+</section>
+
+<!-- TUNNEL: objetivos -->
+<section class="tunnel" id="objetivos" aria-labelledby="tun-l">
+  <div class="tun-stage" id="tunStage">
+    <p class="tun-head" id="tun-l">Lo que buscamos para cada cliente<span>que se vea profesional, comunique claro y crezca.</span></p>
+    <div class="world" id="world"></div>
+    <div class="tun-count" aria-hidden="true"><span id="tunN">01</span><small> / 07</small></div>
+    <ul class="sr">
+      <li>Verse profesional</li><li>Ordenar sus redes</li><li>Posicionar su marca</li><li>Generar confianza</li><li>Aumentar consultas y ventas</li><li>Difundir sus actividades y proyectos</li><li>Contenido constante y de calidad</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EQUIPO -->
+<section class="equipo" id="equipo" aria-labelledby="eq-h">
+  <div class="eq-intro" id="eqIntro">
+    <div class="eq-stage">
+      <div class="eq-scene" id="eqScene" role="img" aria-label="Los personajes animados de Emilia y Pablo, el equipo de crearte">
+        <div class="duo"><img class="c1" src="img/equipo/emilia-recorte.webp" alt=""><img class="c2" src="img/equipo/pablo-recorte.webp" alt=""></div>
+      </div>
+      <p class="eq-cap" id="eqCap">Dos personas, una misma forma de mirar.</p>
+      <div class="eq-mask" id="eqMask"><h2 id="eq-h" aria-label="Equipo"><span>e</span><span>q</span><span>u</span><span>i</span><span>p</span><span>o</span></h2></div>
+      <p class="eq-sub" id="eqSub">Quiénes están detrás</p>
+      <div class="eq-flash" id="eqFlash"></div>
+    </div>
+  </div>
+
+  <div class="people">
+    <div class="people-head">
+      <h3>Somos crearte.</h3>
+      <p>Jóvenes, formados y en capacitación constante. Nos sentamos con vos, entendemos tu negocio y lo contamos bien.</p>
+    </div>
+
+    <article class="person" id="emilia">
+      <div class="frame" data-frame>
+        <div class="toon"><video muted playsinline loop preload="none" poster="img/equipo/emilia-personaje.webp" data-src="video/emilia.mp4"></video></div>
+        <img class="real" src="img/equipo/emilia-foto.webp" alt="Emilia Gómez, sonriendo, con blazer rosa" loading="lazy" width="900" height="1200">
+        <span class="tag"><i></i><span data-lbl>Foto real</span></span>
+        <button class="swap" type="button" data-swap>Ver personaje</button>
+      </div>
+      <div class="who">
+        <p class="role">Gestión y atención al cliente</p>
+        <h4><span class="ln"><span>Emilia</span></span><span class="ln"><span>Gómez</span></span></h4>
+        <p>Joven capacitada y con experiencia en atención al cliente, gestión y acompañamiento a negocios. Estudiante avanzada de la Tecnicatura en Gestión de Recursos Humanos y diplomada en Gestión y Administración de Cooperativas.</p>
+        <p>Se sigue capacitando todo el tiempo para dar un servicio cada vez más profesional, cercano y efectivo. Hoy también trabaja en CTC Indumentaria.</p>
+        <ul class="chips"><li>Marketing digital e IA</li><li>Storytelling</li><li>Community manager</li><li>E-commerce</li><li>Gestión comercial</li><li>Oratoria</li><li>Comunicación efectiva</li></ul>
+        <a class="ig" href="https://www.instagram.com/emiliagomez07/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ig"/></svg>@emiliagomez07</a>
+      </div>
+    </article>
+
+    <article class="person" id="pablo">
+      <div class="frame" data-frame>
+        <div class="toon"><video muted playsinline loop preload="none" poster="img/equipo/pablo-personaje.webp" data-src="video/pablo.mp4"></video></div>
+        <img class="real" src="img/equipo/pablo-foto.webp" alt="Pablo Fidelibus, de camisa negra y brazos cruzados" loading="lazy" width="900" height="1089">
+        <span class="tag"><i></i><span data-lbl>Foto real</span></span>
+        <button class="swap" type="button" data-swap>Ver personaje</button>
+      </div>
+      <div class="who">
+        <p class="role">Contenido, foto y estrategia</p>
+        <h4><span class="ln"><span>Pablo</span></span><span class="ln"><span>Fidelibus</span></span></h4>
+        <p>Creativo con varios años de experiencia trabajando para personas públicas, instituciones, eventos de gran magnitud y comercios. Periodista y comunicador en redes sociales, recibido en la Universidad Popular de Concepción del Uruguay.</p>
+        <p>Fotógrafo y CEO de Studio Smile. Se capacita constantemente en marketing digital, inteligencia artificial y creación de contenido.</p>
+        <ul class="chips"><li>Periodismo</li><li>Fotografía</li><li>Redes sociales</li><li>Contenido</li><li>IA aplicada</li><li>Eventos</li></ul>
+        <a class="ig" href="https://www.instagram.com/pablo_fidelibus/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ig"/></svg>@pablo_fidelibus</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- MISIÓN / VISIÓN -->
+<section class="mv" aria-label="Misión y visión">
+  <div class="mv-grid">
+    <div><h3>Misión</h3><p data-lines>Acompañar a cada marca a comunicar lo que es, con estrategia, contenido y producción que ordenan su presencia digital.</p></div>
+    <div><h3>Visión</h3><p data-lines>Ser una agencia de referencia por su creatividad, su profesionalismo y su forma de construir marcas con identidad.</p></div>
+    <div class="goal"><h3>Para cada cliente</h3><p>Que se vea profesional, comunique con claridad y crezca: ordenar sus redes, posicionar su marca, generar confianza, aumentar consultas y ventas, difundir sus actividades y proyectos, y mantener un contenido constante y de calidad que acompañe su crecimiento.</p></div>
+  </div>
+</section>
+
+<!-- PACKS -->
+<section class="packs" id="packs" aria-labelledby="packs-h">
+  <div class="packs-head">
+    <h2 id="packs-h">Packs</h2>
+    <p>Tres formas de empezar. Elegí la tuya y la ajustamos a lo que tu marca necesita.</p>
+  </div>
+  <div class="deck" id="deck">
+    <article class="card c1">
+      <div class="left">
+        <span class="num">01 / 03</span>
+        <h3>Impulso</h3>
+        <p class="tagline">Tu primera presencia profesional en redes.</p>
+        <span class="sp"></span>
+        <div><button class="cta" type="button" data-wa data-plan="Impulso"><svg class="wa" aria-hidden="true"><use href="#wa"/></svg>Quiero este plan <span class="arr" aria-hidden="true">↗</span></button></div>
+      </div>
+      <ul>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Gestión de redes sociales</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>6 publicaciones al mes (diseño + copy)</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>2 reels</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Sesión de fotos básica editada</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Calendario de contenido mensual</li>
+        <li class="opt"><svg aria-hidden="true"><use href="#plus"/></svg>Opcional: posicionamos tu negocio en los medios de comunicación</li>
+      </ul>
+    </article>
+    <article class="card c2">
+      <div class="left">
+        <span class="num">02 / 03 <span class="best">★ El más elegido</span></span>
+        <h3>Crece</h3>
+        <p class="tagline">Más contenido, más estrategia, más movimiento.</p>
+        <span class="sp"></span>
+        <div><button class="cta" type="button" data-wa data-plan="Crece"><svg class="wa" aria-hidden="true"><use href="#wa"/></svg>Quiero este plan <span class="arr" aria-hidden="true">↗</span></button></div>
+      </div>
+      <ul>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Gestión de redes sociales</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>10 publicaciones al mes (diseño + copy)</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>4 reels</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>1 mini entrevista tipo reel, editada para redes</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Sesión de fotos editada</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Informes de resultados</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Interacción en historias</li>
+        <li class="opt"><svg aria-hidden="true"><use href="#plus"/></svg>Opcional: posicionamos tu negocio en los medios de comunicación</li>
+      </ul>
+    </article>
+    <article class="card c3">
+      <div class="left">
+        <span class="num">03 / 03</span>
+        <h3>Pro</h3>
+        <p class="tagline">La experiencia completa para marcas ambiciosas.</p>
+        <span class="sp"></span>
+        <div><button class="cta" type="button" data-wa data-plan="Pro"><svg class="wa" aria-hidden="true"><use href="#wa"/></svg>Quiero este plan <span class="arr" aria-hidden="true">↗</span></button></div>
+      </div>
+      <ul>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Gestión de redes sociales</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>12 publicaciones al mes + historias (diseño + copy)</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>6 reels</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>2 mini entrevistas tipo reel</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Sesión de fotos profesional editada</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Asesoramiento avanzado</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Respuesta a comentarios y mensajes + interacción en historias</li>
+        <li class="opt"><svg aria-hidden="true"><use href="#plus"/></svg>Opcional: posicionamos tu negocio en los medios de comunicación</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- ADICIONALES -->
+<section class="extra" id="adicionales" aria-labelledby="ex-h">
+  <div class="extra-head">
+    <h2 id="ex-h">Adicionales</h2>
+    <p>Podemos modificar el pack a tu necesidad.</p>
+  </div>
+  <div class="belt b1" id="belt1" aria-hidden="true"></div>
+  <div class="belt b2" id="belt2" aria-hidden="true"></div>
+  <ul class="sr">
+    <li>Videos para redes</li><li>Sesión de fotos editadas</li><li>Interacción en historias, comentarios y mensajes</li><li>Mini entrevistas extra tipo reel</li><li>Spot publicitario</li><li>Gestión para entrevistas en diferentes medios</li><li>Posicionamiento de tu negocio en los medios de comunicación</li><li>Capacitación a tu equipo de comunicación</li><li>Cobertura de eventos</li><li>Publicidad para radio con voz en off</li>
+  </ul>
+</section>
+
+<!-- CIERRE -->
+<section class="close" id="contacto" aria-labelledby="close-h">
+  <div class="close-stage" id="closeStage">
+    <h2 class="sr" id="close-h">Tu marca en movimiento</h2>
+    <div class="line l1" id="cl1" aria-hidden="true">tu marca en movimiento · tu marca en movimiento ·</div>
+    <div class="line l2" id="cl2" aria-hidden="true">en movimiento · tu marca en movimiento · tu marca</div>
+    <img class="rider" id="rider" src="img/logo/crearte-personaje-amarillo.svg" alt="" aria-hidden="true">
+    <div class="end">
+      <p>¿Arrancamos? Contanos de tu marca y armamos juntos el pack que necesitás.</p>
+      <button class="btn-wa" type="button" data-wa><svg aria-hidden="true"><use href="#wa"/></svg>Escribinos por WhatsApp</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="f-top">
+    <div><img src="img/logo/crearte-logo-completo-patito-blanco.svg" alt="crearte." loading="lazy" width="260" height="86"><p>Agencia de comunicación y marketing. Concepción del Uruguay, Entre Ríos.</p></div>
+    <div><h5>Secciones</h5><ul><li><a href="#nosotros">Qué hacemos</a></li><li><a href="#equipo">Equipo</a></li><li><a href="#packs">Packs</a></li><li><a href="#adicionales">Adicionales</a></li></ul></div>
+    <div><h5>Equipo</h5><ul><li><a href="https://www.instagram.com/emiliagomez07/" target="_blank" rel="noopener noreferrer">@emiliagomez07</a></li><li><a href="https://www.instagram.com/pablo_fidelibus/" target="_blank" rel="noopener noreferrer">@pablo_fidelibus</a></li></ul></div>
+  </div>
+  <div class="f-bot"><span>© <span id="yr">2026</span> crearte. Tu marca tiene algo que decir.</span><span>Hecho en Entre Ríos</span></div>
+</footer>
+
+<button class="fab" type="button" data-wa aria-label="WhatsApp de crearte"><svg aria-hidden="true"><use href="#wa"/></svg></button>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/lenis.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
