@@ -99,7 +99,7 @@ document.body.classList.remove('no-js');
 
   function start() {
     started = true;
-    sizeCanvas();
+    sizeCanvas(); layoutPortal();
     gsap.to(loader, { autoAlpha: 0, duration: 0.7, ease: 'power2.inOut', delay: 0.15, onComplete: function () { loader.remove(); } });
     if (lenis) lenis.start();
     intro();
@@ -112,33 +112,133 @@ document.body.classList.remove('no-js');
     nav.classList.toggle('hide', y > lastY && y > 200); lastY = y;
   } });
 
-  /* ---------- intro (hero words) ---------- */
-  var heroWords = gsap.utils.toArray('#heroH .w>span');
+  /* ---------- PORTAL: the logo on the wall, the duck is a window ---------- */
+  var stage = document.getElementById('heroStage'), portal = document.getElementById('portal');
+  var hole = document.getElementById('hole'), edge = document.getElementById('duckEdge'), word = document.getElementById('word');
+  var paper = document.getElementById('paper'), tint = document.getElementById('paperTint'), pmR = document.getElementById('pmR');
+  var LOGO = { w: 2017.28, h: 665.5 }, PW = 0, PH = 0, base = { s: 1, tx: 0, ty: 0 }, C = { x: 0, y: 0 };
+  var pst = { k: 1, open: 0, t: 0 };
+  function duckCenter() {
+    var bb = hole.getBBox(), best = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }, pt = portal.createSVGPoint ? portal.createSVGPoint() : null;
+    if (pt && hole.isPointInFill) {
+      // find the point of the body that is deepest inside the shape (coarse search)
+      var bestD = -1;
+      for (var gy = 0.25; gy <= 0.7; gy += 0.05) for (var gx = 0.2; gx <= 0.8; gx += 0.05) {
+        var x = bb.x + bb.width * gx, y = bb.y + bb.height * gy, d = 0;
+        pt.x = x; pt.y = y; if (!hole.isPointInFill(pt)) continue;
+        for (var r = 4; r < 200; r += 4) { var ok = true;
+          for (var a = 0; a < 8 && ok; a++) { pt.x = x + Math.cos(a * Math.PI / 4) * r; pt.y = y + Math.sin(a * Math.PI / 4) * r; ok = hole.isPointInFill(pt); }
+          if (!ok) break; d = r; }
+        if (d > bestD) { bestD = d; best = { x: x, y: y }; }
+      }
+    }
+    return best;
+  }
+  function layoutPortal() {
+    PW = stage.clientWidth; PH = stage.clientHeight;
+    portal.setAttribute('viewBox', '0 0 ' + PW + ' ' + PH);
+    [pmR, paper, tint].forEach(function (el) { el.setAttribute('width', PW); el.setAttribute('height', PH); });
+    var mob = PW < 760;
+    var s0 = Math.min(PW * (mob ? 0.9 : 0.74) / LOGO.w, PH * 0.42 / LOGO.h);
+    base = { s: s0, tx: (PW - LOGO.w * s0) / 2, ty: PH * (mob ? 0.36 : 0.4) - LOGO.h * s0 / 2 };
+    // the duck must not depend on transforms already applied
+    hole.removeAttribute('transform');
+    C = duckCenter();
+    renderPortal();
+  }
+  function renderPortal() {
+    var s = base.s * pst.k;
+    var p0x = base.tx + C.x * base.s, p0y = base.ty + C.y * base.s;
+    var px = p0x + (PW / 2 - p0x) * pst.t, py = p0y + (PH / 2 - p0y) * pst.t;
+    var m = function (sc) { return 'matrix(' + sc + ',0,0,' + sc + ',' + (px - C.x * sc) + ',' + (py - C.y * sc) + ')'; };
+    word.setAttribute('transform', m(s));
+    edge.setAttribute('transform', m(s));
+    hole.setAttribute('transform', m(s * pst.open));
+  }
+  layoutPortal();
+  var edgeLen = 0; try { edgeLen = edge.getTotalLength(); } catch (e) {}
+
+  /* ---------- intro on load: the yellow line draws the duck, then the window opens ---------- */
   function intro() {
-    if (reduce) return;
-    gsap.from(heroWords, { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.06, delay: 0.35 });
-    gsap.from('.hero .side', { y: 24, opacity: 0, duration: 1, ease: 'power3.out', delay: 0.8 });
-    gsap.from('#nav', { y: -30, opacity: 0, duration: 0.9, ease: 'power3.out', delay: 0.5 });
+    if (reduce) { pst.open = 1; renderPortal(); return; }
+    var tl = gsap.timeline({ delay: 0.25 });
+    if (edgeLen) { edge.style.strokeDasharray = edgeLen; edge.style.strokeDashoffset = edgeLen; tl.to(edge.style, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut' }, 0); }
+    tl.from(word, { opacity: 0, duration: 0.9, ease: 'power2.out' }, 0.1)
+      .to(pst, { open: 1, duration: 1.1, ease: 'expo.out', onUpdate: renderPortal }, 1.0)
+      .from('#pCopy > *', { y: 26, opacity: 0, stagger: 0.09, duration: 0.9, ease: 'power3.out' }, 1.05)
+      .from('#nav', { y: -30, opacity: 0, duration: 0.9, ease: 'power3.out' }, 1.1);
   }
 
-  window.addEventListener('resize', function () { sizeCanvas(); });
+  window.addEventListener('resize', function () { sizeCanvas(); layoutPortal(); sizeRain(); });
+
+  /* ---------- rain in front of the lens: speed follows the scroll ---------- */
+  var rain = document.getElementById('rain'), rx = rain.getContext('2d'), drops = [], rainOn = true, vel = 0;
+  function sizeRain() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    rain.width = Math.round(rain.clientWidth * dpr); rain.height = Math.round(rain.clientHeight * dpr);
+    var n = Math.round(rain.width * rain.height / 14000); drops = [];
+    for (var i = 0; i < n; i++) drops.push({ x: Math.random() * rain.width, y: Math.random() * rain.height, z: 0.3 + Math.random() * 0.9 });
+  }
+  sizeRain();
+  function tickRain() {
+    if (!rainOn) return;
+    var W = rain.width, H = rain.height, boost = 1 + Math.min(4, Math.abs(vel) / 900);
+    rx.clearRect(0, 0, W, H);
+    rx.strokeStyle = 'rgba(235,238,240,0.42)'; rx.lineCap = 'round';
+    rx.beginPath();
+    for (var i = 0; i < drops.length; i++) {
+      var d = drops[i], len = (10 + 16 * d.z) * boost, sp = (7 + 12 * d.z) * boost;
+      rx.lineWidth = d.z * 1.4;
+      rx.moveTo(d.x, d.y); rx.lineTo(d.x - len * 0.12, d.y + len);
+      d.y += sp; d.x -= sp * 0.12;
+      if (d.y > H) { d.y = -20; d.x = Math.random() * W * 1.1; }
+    }
+    rx.stroke();
+    vel *= 0.92;
+  }
+  if (!reduce) gsap.ticker.add(tickRain);
 
   if (reduce) { document.documentElement.classList.add('no-anim'); draw(0); buildTunnelStatic(); return; }
 
-  /* ---------- HERO: the camera walks into the duck ---------- */
+  /* ---------- HERO: through the duck, down the street, into the duck ---------- */
   var hudN = document.getElementById('hudN'), hudBar = document.getElementById('hudBar');
-  var htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.6,
-    onUpdate: function (s) { hudBar.style.height = (s.progress * 100) + '%'; hudN.textContent = String(Math.round(s.progress * 100)).padStart(2, '0'); } } });
+  var kinL = gsap.utils.toArray('#kin span');
+  var barH = function () { var vw = window.innerWidth, vh = window.innerHeight; return vw < 760 ? vh * 0.07 : Math.max(0, (vh - vw / 2.39) / 2); };
+  // initial camera: the window in the logo looks at the walker with the umbrella
+  var CAM0 = (function () {
+    var vw = window.innerWidth, vh = window.innerHeight, mob = vw < 760;
+    var hx = base.tx + C.x * base.s, hy = base.ty + C.y * base.s;        // window centre on screen
+    var tx = mob ? 0.62 : 0.7, ty = mob ? 0.7 : 0.66;                      // walker in the frame (fraction of screen)
+    var sc = mob ? 1.8 : 1.75;
+    return { s: sc, x: (hx - vw / 2) - (tx * vw - vw / 2) * sc, y: (hy - vh / 2) - (ty * vh - vh / 2) * sc };
+  })();
+  gsap.set(kinL, { '--hl': 0 }); gsap.set('#kin b', { '--ty': '110%' });
   var fr = { f: 0 };
-  htl.to(fr, { f: N - 1, ease: 'none', duration: 0.7, onUpdate: function () { want = fr.f; draw(want); } }, 0)
-     .to(heroWords, { yPercent: -110, stagger: 0.012, ease: 'power2.in', duration: 0.12 }, 0.02)
-     .to('.hero .side, #cue', { opacity: 0, y: -20, duration: 0.08 }, 0.02)
-     .set('#heroCopy', { autoAlpha: 0 }, 0.16)
-     .to('.hero-shade', { opacity: 0, duration: 0.2 }, 0.05)
-     .fromTo(cv, { scale: 1 }, { scale: 16, ease: 'power3.in', duration: 0.3, immediateRender: false,
-        onStart: function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); } }, 0.7)
-     .to('#heroY', { opacity: 1, duration: 0.07, ease: 'none' }, 0.92);
-  ScrollTrigger.addEventListener('refreshInit', function () { gsap.set(cv, { scale: 1 }); });
+  var htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.7, invalidateOnRefresh: true,
+    onUpdate: function (s) { vel = s.getVelocity(); hudBar.style.height = (s.progress * 100) + '%'; hudN.textContent = String(Math.round(s.progress * 100)).padStart(2, '0'); },
+    onToggle: function (s) { rainOn = s.isActive; if (!rainOn) rx.clearRect(0, 0, rain.width, rain.height); } } });
+  htl
+    // 1. through the duck window
+    .to('#pCopy', { opacity: 0, y: -30, duration: 0.05, ease: 'power1.in' }, 0)
+    .to(edge, { opacity: 0, duration: 0.05 }, 0.02)
+    .to(pst, { k: 70, t: 1, duration: 0.2, ease: 'power3.in', onUpdate: renderPortal }, 0)
+    .fromTo(cv, { scale: CAM0.s, x: CAM0.x, y: CAM0.y, transformOrigin: '50% 50%' }, { scale: 1, x: 0, y: 0, duration: 0.22, ease: 'power2.inOut', immediateRender: true }, 0)
+    .set(portal, { autoAlpha: 0 }, 0.2)
+    // 2. cinema bars + the street
+    .fromTo('#barT, #barB', { height: 0 }, { height: barH, duration: 0.07, ease: 'power2.out' }, 0.17)
+    .to('.hero-hud', { opacity: 1, duration: 0.04 }, 0.2)
+    .to(fr, { f: N - 1, ease: 'none', duration: 0.62, onUpdate: function () { want = fr.f; draw(want); } }, 0.21)
+    // 3. the words, marker first then the type
+    .to(kinL, { '--hl': 1, stagger: 0.08, duration: 0.06, ease: 'power2.inOut' }, 0.3)
+    .to(gsap.utils.toArray('#kin b'), { '--ty': '0%', stagger: 0.08, duration: 0.06, ease: 'power3.out' }, 0.33)
+    .to(gsap.utils.toArray('#kin b'), { '--ty': '-110%', stagger: 0.02, duration: 0.05, ease: 'power2.in' }, 0.7)
+    .to(kinL, { '--hl': 0, stagger: 0.02, duration: 0.05, ease: 'power2.in' }, 0.73)
+    // 4. out through the duck on the facade
+    .to('#barT, #barB', { height: 0, duration: 0.06, ease: 'power2.in' }, 0.8)
+    .to('.hero-hud', { opacity: 0, duration: 0.04 }, 0.84)
+    .fromTo(cv, { scale: 1 }, { scale: 16, ease: 'power3.in', duration: 0.17, immediateRender: false,
+        onStart: function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); } }, 0.83)
+    .to('#heroY', { opacity: 1, duration: 0.05, ease: 'none' }, 0.95);
   ScrollTrigger.addEventListener('refresh', function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); });
 
   /* ---------- MANIFIESTO: words light up ---------- */
