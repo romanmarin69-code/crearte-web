@@ -248,7 +248,12 @@ document.body.classList.remove('no-js');
   var mtl = gsap.timeline({ scrollTrigger: { trigger: '.mani', start: 'top top', end: 'bottom bottom', scrub: 0.5 } });
   mtl.to('#maniTxt .wd', { opacity: 1, stagger: 0.05, duration: 0.12, ease: 'none' }, 0)
      .from('#maniSub', { opacity: 0, y: 30, duration: 0.2 }, 0.62)
-     .fromTo('#maniDuck', { x: function () { return -window.innerWidth; }, rotation: -8 }, { x: 0, rotation: 0, ease: 'power2.out', duration: 0.5 }, 0.35);
+     // the duck skates in with the scroll, rolls over the bumps and lands an ollie when the sentence is complete
+     .fromTo('#maniDuck', { x: function () { var d = document.getElementById('maniDuck'); return window.innerWidth - d.offsetLeft + 20; }, scaleX: -1 }, { x: 0, scaleX: -1, ease: 'power1.out', duration: 0.62 }, 0.12)
+     .fromTo('#maniDuck', { y: 0, rotation: -4 }, { keyframes: [
+        { y: -10, rotation: 3, duration: 0.1 }, { y: 0, rotation: -3, duration: 0.1 }, { y: -8, rotation: 2, duration: 0.1 },
+        { y: 0, rotation: -2, duration: 0.1 }, { y: -6, rotation: 1, duration: 0.11 }, { y: 0, rotation: 0, duration: 0.11 }], ease: 'sine.inOut' }, 0.12)
+     .to('#maniDuck', { keyframes: [{ y: -70, rotation: -14, scaleX: 1, duration: 0.08, ease: 'power2.out' }, { y: 0, rotation: 0, duration: 0.08, ease: 'power2.in' }] }, 0.76);
 
   /* ---------- OBJETIVOS: one continuous shot. Each objective is a world of colour with its word cut out;
      the camera dives into a letter and comes out in the next world ---------- */
@@ -392,18 +397,34 @@ document.body.classList.remove('no-js');
     var x0 = W / 2 - x * u / 2, by = H / 2 + (EQ.asc + EQ.desc) / 2 * u;
     var html = '<defs><mask id="eqM" maskUnits="userSpaceOnUse" x="' + (-W) + '" y="' + (-H) + '" width="' + 3 * W + '" height="' + 3 * H + '"><rect x="' + (-W) + '" y="' + (-H) + '" width="' + 3 * W + '" height="' + 3 * H + '" fill="#fff"/>';
     pos.forEach(function (q) { html += '<g class="eqL"><path fill="#000" transform="translate(' + (x0 + q.x * u).toFixed(2) + ' ' + by.toFixed(2) + ') scale(' + u.toFixed(5) + ')" d="' + q.g.d + '"/></g>'; });
-    html += '</mask></defs><rect x="' + (-W) + '" y="' + (-H) + '" width="' + 3 * W + '" height="' + 3 * H + '" fill="#0c0d0e" mask="url(#eqM)"/>';
+    html += '</mask></defs><rect id="eqMR" x="' + (-W) + '" y="' + (-H) + '" width="' + 3 * W + '" height="' + 3 * H + '" fill="#0c0d0e" mask="url(#eqM)"/>';
+    // for the zoom the letters are still: one even-odd path (sheet minus letters) is far cheaper to redraw than a mask
+    var dd = 'M' + (-W) + ' ' + (-H) + 'H' + 2 * W + 'V' + 2 * H + 'H' + (-W) + 'Z';
+    pos.forEach(function (q) { dd += bakePath(q.g.d, x0 + q.x * u, by, u); });
+    html += '<path id="eqEO" fill="#0c0d0e" fill-rule="evenodd" visibility="hidden" d="' + dd + '"/>';
     if (!eqL.length) { eqSvg.innerHTML = html; eqL = Array.prototype.slice.call(eqSvg.querySelectorAll('.eqL')); }
     else {   // resize: keep the same elements (the timeline animates them), only move them
       var tmp = document.createElementNS(SVGNS, 'svg'); tmp.innerHTML = html;
       var nr = tmp.querySelectorAll('rect'), orr = eqSvg.querySelectorAll('rect'), nm = tmp.querySelector('mask'), om = eqSvg.querySelector('mask');
       ['x', 'y', 'width', 'height'].forEach(function (at) { om.setAttribute(at, nm.getAttribute(at)); for (var r = 0; r < orr.length; r++) orr[r].setAttribute(at, nr[r].getAttribute(at)); });
-      var np = tmp.querySelectorAll('path'); eqL.forEach(function (gl, r) { gl.firstChild.setAttribute('transform', np[r].getAttribute('transform')); });
+      var np = tmp.querySelectorAll('.eqL path'); eqL.forEach(function (gl, r) { gl.firstChild.setAttribute('transform', np[r].getAttribute('transform')); });
+      eqSvg.querySelector('#eqEO').setAttribute('d', tmp.querySelector('#eqEO').getAttribute('d'));
     }
     // dive into the stem of the i
     var iq = pos[3], st = stemOfG(EQ, 'i');
     eqG = { W: W, H: H, ox: x0 + iq.x * u + st.dx * fs, oy: by + st.dy * fs, vb: '' };
     eqZoom();
+  }
+  // bake translate+scale into a glyph path (absolute M L H V C Q Z commands, as exported by fontTools)
+  function bakePath(d, tx, ty, u) {
+    var out = '', tok = d.match(/[MLHVCQZ]|-?[\d.]+(?:e-?\d+)?/g), cmd = '', n = 0;
+    for (var t = 0; t < tok.length; t++) {
+      var k = tok[t];
+      if (/[MLHVCQZ]/.test(k)) { cmd = k; n = 0; out += k; continue; }
+      var v = parseFloat(k), isX = cmd === 'H' ? true : cmd === 'V' ? false : n % 2 === 0;
+      out += (n ? ' ' : '') + (isX ? tx + v * u : ty + v * u).toFixed(2); n++;
+    }
+    return out;
   }
   function eqZoom() {
     var sc = eqZ.s, vb = (eqG.ox - eqG.ox / sc).toFixed(2) + ' ' + (eqG.oy - eqG.oy / sc).toFixed(2) + ' ' + (eqG.W / sc).toFixed(2) + ' ' + (eqG.H / sc).toFixed(2);
@@ -417,6 +438,8 @@ document.body.classList.remove('no-js');
      .fromTo('#eqScene', { scale: 1.35 }, { scale: 1, ease: 'none', duration: 1 }, 0)
      .fromTo('#eqSub', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.1 }, 0.16)
      .to('#eqSub', { opacity: 0, y: -10, duration: 0.06 }, 0.34)
+     .set('#eqMR', { attr: { visibility: 'visible' } }, 0).set('#eqEO', { attr: { visibility: 'hidden' } }, 0)
+     .set('#eqMR', { attr: { visibility: 'hidden' } }, 0.335).set('#eqEO', { attr: { visibility: 'visible' } }, 0.335)
      .fromTo(eqZ, { s: 1 }, { s: 110, ease: 'power3.in', duration: 0.46, onUpdate: eqZoom }, 0.34)
      .to('#eqFlash', { opacity: 0.9, duration: 0.03, ease: 'none' }, 0.78)
      .set(mask, { autoAlpha: 0 }, 0.81)
