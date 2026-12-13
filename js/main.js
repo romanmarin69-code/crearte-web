@@ -26,7 +26,10 @@ document.body.classList.remove('no-js');
   /* ---------- hero frames ---------- */
   var N = 120, set = mobile ? 'm' : 'd', frames = new Array(N), loaded = 0;
   var cv = document.getElementById('heroCv'), cx = cv.getContext('2d');
-  var FOCUS = mobile ? { x: 0.447, y: 0.44 } : { x: 0.477, y: 0.44 }; // centro del pato en el último cuadro
+  var FOC = {"d":[[0.465,0.465,0.465,0.465,0.465,0.465,0.465,0.465,0.465,0.465,0.465,0.465,0.464,0.464,0.464,0.464,0.463,0.463,0.463,0.462,0.462,0.462,0.462,0.461,0.461,0.461,0.461,0.461,0.461,0.461,0.461,0.461,0.461,0.46,0.46,0.46,0.46,0.459,0.459,0.459,0.459,0.458,0.458,0.458,0.458,0.458,0.458,0.457,0.457,0.457,0.457,0.456,0.456,0.455,0.455,0.455,0.454,0.454,0.454,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.453,0.452,0.452,0.452,0.452,0.452,0.452,0.452,0.453,0.453,0.454,0.455,0.456,0.457,0.458,0.46,0.461,0.463,0.465,0.467,0.47,0.472,0.475,0.477,0.479,0.481,0.483,0.485,0.486,0.487,0.488,0.488,0.488,0.488,0.488,0.487,0.486,0.485,0.484,0.483,0.482,0.482,0.481,0.481,0.48,0.48,0.479],[0.344,0.344,0.343,0.343,0.343,0.343,0.342,0.342,0.341,0.341,0.34,0.34,0.339,0.338,0.338,0.337,0.336,0.336,0.335,0.335,0.334,0.334,0.333,0.333,0.332,0.332,0.331,0.331,0.33,0.33,0.329,0.329,0.329,0.328,0.328,0.327,0.327,0.327,0.326,0.326,0.326,0.326,0.326,0.326,0.326,0.327,0.327,0.328,0.328,0.329,0.33,0.33,0.331,0.332,0.333,0.334,0.335,0.336,0.337,0.337,0.338,0.339,0.341,0.342,0.343,0.344,0.346,0.347,0.349,0.351,0.353,0.355,0.357,0.36,0.362,0.364,0.366,0.368,0.37,0.373,0.375,0.378,0.38,0.383,0.386,0.388,0.391,0.394,0.397,0.4,0.403,0.406,0.409,0.412,0.415,0.418,0.421,0.424,0.427,0.43,0.434,0.437,0.441,0.444,0.448,0.452,0.456,0.46,0.464,0.468,0.472,0.476,0.479,0.483,0.485,0.487,0.488,0.49,0.492,0.493]],"m":[[0.416,0.416,0.416,0.416,0.417,0.417,0.417,0.417,0.417,0.416,0.416,0.416,0.416,0.415,0.415,0.414,0.413,0.413,0.412,0.411,0.41,0.41,0.409,0.409,0.408,0.408,0.408,0.408,0.408,0.407,0.407,0.407,0.406,0.406,0.405,0.405,0.404,0.404,0.403,0.402,0.402,0.401,0.401,0.401,0.4,0.4,0.399,0.399,0.398,0.398,0.397,0.396,0.395,0.394,0.393,0.392,0.392,0.391,0.39,0.39,0.389,0.389,0.389,0.389,0.389,0.39,0.39,0.39,0.389,0.389,0.389,0.388,0.388,0.387,0.387,0.387,0.386,0.386,0.386,0.386,0.387,0.388,0.389,0.39,0.392,0.395,0.397,0.401,0.404,0.408,0.413,0.418,0.423,0.428,0.434,0.44,0.445,0.451,0.456,0.46,0.464,0.467,0.47,0.471,0.472,0.472,0.472,0.471,0.469,0.467,0.465,0.463,0.461,0.459,0.457,0.456,0.455,0.453,0.452,0.451],[0.344,0.344,0.344,0.343,0.343,0.343,0.343,0.342,0.341,0.341,0.34,0.34,0.339,0.338,0.338,0.337,0.337,0.336,0.336,0.335,0.335,0.334,0.333,0.333,0.332,0.332,0.332,0.331,0.331,0.33,0.33,0.329,0.329,0.328,0.328,0.328,0.327,0.327,0.327,0.326,0.326,0.326,0.326,0.326,0.327,0.327,0.327,0.328,0.328,0.329,0.33,0.331,0.331,0.332,0.333,0.334,0.335,0.336,0.337,0.338,0.338,0.34,0.341,0.342,0.343,0.344,0.346,0.348,0.349,0.351,0.353,0.355,0.358,0.36,0.362,0.364,0.366,0.368,0.371,0.373,0.376,0.378,0.381,0.383,0.386,0.389,0.391,0.394,0.397,0.4,0.403,0.406,0.409,0.412,0.415,0.418,0.421,0.424,0.427,0.43,0.434,0.437,0.441,0.444,0.448,0.452,0.456,0.46,0.464,0.468,0.472,0.476,0.48,0.483,0.485,0.487,0.489,0.49,0.492,0.494]]};
+  // where the duck is in every frame (measured, smoothed): the camera keeps it centred
+  function focusAt(i) { var t = FOC[set]; i = Math.max(0, Math.min(N - 1, Math.round(i))); return { x: t[0][i], y: t[1][i] }; }
+  var curI = 0, barPx = 0;
   var cur = -1, want = 0;
   function src(i) { return 'img/hero/' + set + '/f' + String(i + 1).padStart(3, '0') + '.webp'; }
   function sizeCanvas() {
@@ -46,29 +49,25 @@ document.body.classList.remove('no-js');
       }
       if (!im || !im.naturalWidth) return;
     }
-    if (im === cur) return; cur = im;
+    var key = im.src + '|' + barPx; if (key === cur) return; cur = key; curI = i;
     var W = cv.width, H = cv.height, iw = im.naturalWidth, ih = im.naturalHeight;
     var s = Math.max(W / iw, H / ih);
     var dw = iw * s, dh = ih * s;
-    // keep the duck near the centre when cropping
-    var ox = Math.min(0, Math.max(W - dw, W / 2 - FOCUS.x * dw));
-    var oy = Math.min(0, Math.max(H - dh, H / 2 - FOCUS.y * dh));
+    // keep the duck centred; vertically the black bars hide a little extra room
+    var F = focusAt(i), slack = barPx * (cv.width / cv.clientWidth);
+    var ox = Math.min(0, Math.max(W - dw, W / 2 - F.x * dw));
+    var oy = Math.min(slack, Math.max(H - dh - slack, H / 2 - F.y * dh));
+    cx.fillStyle = '#0b0b0c'; cx.fillRect(0, 0, W, H);
     fit = { s: s, ox: ox, oy: oy, iw: iw, ih: ih };
     cx.drawImage(im, ox, oy, dw, dh);
   }
   function duckScreen() { // focus point in CSS px of the canvas
     var dpr = cv.width / cv.clientWidth;
-    return { x: (fit.ox + FOCUS.x * fit.iw * fit.s) / dpr, y: (fit.oy + FOCUS.y * fit.ih * fit.s) / dpr };
+    var F = focusAt(curI); return { x: (fit.ox + F.x * fit.iw * fit.s) / dpr, y: (fit.oy + F.y * fit.ih * fit.s) / dpr };
   }
 
-  var ldBar = document.getElementById('ldBar'), ldDuck = document.getElementById('ldDuck'), ldPct = document.getElementById('ldPct');
-  var loader = document.getElementById('loader'), started = false, NEED = 36;
-  function progress() {
-    var p = Math.min(1, loaded / NEED);
-    ldBar.style.width = (p * 100) + '%'; ldDuck.style.left = (p * 100) + '%';
-    ldPct.textContent = Math.round(p * 100) + '%';
-    if (p >= 1 && !started) start();
-  }
+  var started = false;
+  function progress() { if (!started && frames[0] && frames[0].naturalWidth) start(); }
   function load(i) {
     var im = new Image(); im.decoding = 'async'; frames[i] = im;
     im.onload = im.onerror = function () { loaded++; if (i === 0 || Math.abs(i - want) < 2) { cur = -1; draw(want); } progress(); next(); };
@@ -78,7 +77,7 @@ document.body.classList.remove('no-js');
   var queued = 0;
   function next() { if (queued < N) load(queued++); }
   for (var k = 0; k < 6; k++) next();
-  setTimeout(function () { if (!started) start(); }, 7000); // never hold the page hostage
+  setTimeout(function () { if (!started) start(); }, 1500); // the portal never waits for the street
 
   /* ---------- smooth scroll ---------- */
   gsap.registerPlugin(ScrollTrigger);
@@ -101,8 +100,7 @@ document.body.classList.remove('no-js');
 
   function start() {
     started = true;
-    sizeCanvas();
-    gsap.to(loader, { autoAlpha: 0, duration: 0.7, ease: 'power2.inOut', delay: 0.15, onComplete: function () { loader.remove(); } });
+    sizeCanvas(); layoutPortal();
     if (lenis) lenis.start();
     intro();
   }
@@ -118,25 +116,68 @@ document.body.classList.remove('no-js');
   var stage = document.getElementById('heroStage');
   function barH() { var vw = window.innerWidth, vh = window.innerHeight; return vw < 760 ? Math.round(vh * 0.06) : Math.max(0, Math.round((vh - vw / 2.39) / 2)); }
   var bar = { h: 0 };
-  function setBar() { stage.style.setProperty('--bar', bar.h + 'px'); }
+  function setBar() { stage.style.setProperty('--bar', bar.h + 'px'); if (Math.round(bar.h) !== barPx) { barPx = Math.round(bar.h); draw(want); } }
 
-  /* ---------- intro on load: the curtain of the film opens ---------- */
+  /* ---------- PORTAL: the logo on the wall, the duck is a window ---------- */
+  var portal = document.getElementById('portal');
+  var hole = document.getElementById('hole'), edge = document.getElementById('duckEdge'), word = document.getElementById('word');
+  var paper = document.getElementById('paper'), tint = document.getElementById('paperTint'), pmR = document.getElementById('pmR');
+  var LOGO = { w: 2017.28, h: 665.5 }, PW = 0, PH = 0, base = { s: 1, tx: 0, ty: 0 }, C = { x: 0, y: 0 };
+  var pst = { k: 1, open: 0, t: 0 };
+  function duckCenter() {
+    var bb = hole.getBBox(), best = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }, pt = portal.createSVGPoint ? portal.createSVGPoint() : null;
+    if (pt && hole.isPointInFill) {
+      // find the point of the body that is deepest inside the shape (coarse search)
+      var bestD = -1;
+      for (var gy = 0.25; gy <= 0.7; gy += 0.05) for (var gx = 0.2; gx <= 0.8; gx += 0.05) {
+        var x = bb.x + bb.width * gx, y = bb.y + bb.height * gy, d = 0;
+        pt.x = x; pt.y = y; if (!hole.isPointInFill(pt)) continue;
+        for (var r = 4; r < 200; r += 4) { var ok = true;
+          for (var a = 0; a < 8 && ok; a++) { pt.x = x + Math.cos(a * Math.PI / 4) * r; pt.y = y + Math.sin(a * Math.PI / 4) * r; ok = hole.isPointInFill(pt); }
+          if (!ok) break; d = r; }
+        if (d > bestD) { bestD = d; best = { x: x, y: y }; }
+      }
+    }
+    return best;
+  }
+  function layoutPortal() {
+    PW = stage.clientWidth; PH = stage.clientHeight;
+    portal.setAttribute('viewBox', '0 0 ' + PW + ' ' + PH);
+    [pmR, paper, tint].forEach(function (el) { el.setAttribute('width', PW); el.setAttribute('height', PH); });
+    var mob = PW < 760;
+    var s0 = Math.min(PW * (mob ? 0.9 : 0.74) / LOGO.w, PH * 0.42 / LOGO.h);
+    base = { s: s0, tx: (PW - LOGO.w * s0) / 2, ty: PH * (mob ? 0.36 : 0.4) - LOGO.h * s0 / 2 };
+    // the duck must not depend on transforms already applied
+    hole.removeAttribute('transform');
+    C = duckCenter();
+    renderPortal();
+  }
+  function renderPortal() {
+    var s = base.s * pst.k;
+    var p0x = base.tx + C.x * base.s, p0y = base.ty + C.y * base.s;
+    var px = p0x + (PW / 2 - p0x) * pst.t, py = p0y + (PH / 2 - p0y) * pst.t;
+    var m = function (sc) { return 'matrix(' + sc + ',0,0,' + sc + ',' + (px - C.x * sc) + ',' + (py - C.y * sc) + ')'; };
+    word.setAttribute('transform', m(s));
+    edge.setAttribute('transform', m(s));
+    hole.setAttribute('transform', m(s * pst.open));
+  }
+  layoutPortal();
+  var edgeLen = 0; try { edgeLen = edge.getTotalLength(); } catch (e) {}
+
+  /* ---------- intro on load: the yellow line draws the duck, then the window opens ---------- */
   function intro() {
     var lines = gsap.utils.toArray('#heroH span'), words = gsap.utils.toArray('#heroH b');
-    if (reduce) { bar.h = barH(); setBar(); return; }
-    bar.h = window.innerHeight / 2; setBar();
+    if (reduce) { pst.open = 1; renderPortal(); bar.h = barH(); setBar(); return; }
     gsap.set(lines, { '--hl': 0 }); gsap.set(words, { '--ty': '110%' });
-    gsap.set('.h-copy .eyebrow, .h-copy .cue', { opacity: 0, y: 16 });
-    var tl = gsap.timeline({ delay: 0.2 });
-    tl.to(bar, { h: barH, duration: 1.6, ease: 'expo.inOut', onUpdate: setBar }, 0)
-      .fromTo(cv, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'power3.out' }, 0)
-      .to(lines, { '--hl': 1, stagger: 0.12, duration: 0.55, ease: 'power3.inOut' }, 1.0)
-      .to(words, { '--ty': '0%', stagger: 0.12, duration: 0.7, ease: 'power3.out' }, 1.25)
-      .to('.h-copy .eyebrow, .h-copy .cue', { opacity: 1, y: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out' }, 1.5)
-      .from('#nav > *', { y: -30, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity' }, 1.4);
+    var tl = gsap.timeline({ delay: 0.15 });
+    if (edgeLen) { edge.style.strokeDasharray = edgeLen; edge.style.strokeDashoffset = edgeLen; tl.to(edge.style, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut' }, 0); }
+    tl.from(word, { opacity: 0, duration: 0.9, ease: 'power2.out' }, 0.1)
+      .to(pst, { open: 1, duration: 1.1, ease: 'expo.out', onUpdate: renderPortal }, 1.0)
+      .from('#pCopy > *', { y: 26, opacity: 0, stagger: 0.09, duration: 0.9, ease: 'power3.out' }, 1.05)
+      .from('#nav > *', { y: -30, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity' }, 1.1);
   }
 
-  window.addEventListener('resize', function () { sizeCanvas(); sizeRain(); if (!ScrollTrigger.isScrolling()) { bar.h = Math.min(bar.h, barH()); setBar(); } });
+  window.addEventListener('resize', function () { sizeCanvas(); layoutPortal(); sizeRain(); if (!ScrollTrigger.isScrolling()) { bar.h = Math.min(bar.h, barH()); setBar(); } });
 
   /* ---------- rain in front of the lens: speed follows the scroll ---------- */
   var rain = document.getElementById('rain'), rx = rain.getContext('2d'), drops = [], rainOn = true, vel = 0;
@@ -167,21 +208,37 @@ document.body.classList.remove('no-js');
 
   if (reduce) { document.documentElement.classList.add('no-anim'); draw(0); buildTunnelStatic(); return; }
 
-  /* ---------- HERO: the scroll is the camera; it ends inside the duck ---------- */
-  var hudBar = document.getElementById('hudBar');
+  /* ---------- HERO: through the duck, down the street, into the duck ---------- */
+  // first camera: the window in the logo looks at the walker with the umbrella
+  var CAM0 = (function () {
+    var vw = window.innerWidth, vh = window.innerHeight, mob = vw < 760;
+    var hx = base.tx + C.x * base.s, hy = base.ty + C.y * base.s;
+    var tx = mob ? 0.62 : 0.7, ty = mob ? 0.7 : 0.66, sc = mob ? 1.8 : 1.75;
+    return { s: sc, x: (hx - vw / 2) - (tx * vw - vw / 2) * sc, y: (hy - vh / 2) - (ty * vh - vh / 2) * sc };
+  })();
+  var kinL = gsap.utils.toArray('#heroH span'), kinB = gsap.utils.toArray('#heroH b');
   var fr = { f: 0 };
   var htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.7, invalidateOnRefresh: true,
-    onUpdate: function (s) { vel = s.getVelocity(); hudBar.style.height = (s.progress * 100) + '%'; },
+    onUpdate: function (s) { vel = s.getVelocity(); },
     onToggle: function (s) { rainOn = s.isActive; if (!rainOn) rx.clearRect(0, 0, rain.width, rain.height); } } });
   htl
-    .to(gsap.utils.toArray('#heroH b'), { '--ty': '-110%', stagger: 0.02, duration: 0.07, ease: 'power2.in' }, 0.02)
-    .to(gsap.utils.toArray('#heroH span'), { '--hl': 0, stagger: 0.02, duration: 0.06, ease: 'power2.in' }, 0.06)
-    .to('.h-copy .eyebrow, .h-copy .cue', { opacity: 0, duration: 0.05 }, 0.02)
-    .to(fr, { f: N - 1, ease: 'none', duration: 0.76, onUpdate: function () { want = fr.f; draw(want); } }, 0.02)
-    .to(bar, { h: 0, duration: 0.08, ease: 'power2.in', onUpdate: setBar }, 0.72)
-    .to('.hero-hud', { opacity: 0, duration: 0.04 }, 0.76)
-    .fromTo(cv, { scale: 1 }, { scale: 16, ease: 'power3.in', duration: 0.2, immediateRender: false,
-        onStart: function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); } }, 0.78)
+    // 1. through the duck window
+    .to('#pCopy', { opacity: 0, y: -30, duration: 0.05, ease: 'power1.in' }, 0)
+    .to(edge, { opacity: 0, duration: 0.05 }, 0.02)
+    .to(pst, { k: 70, t: 1, duration: 0.2, ease: 'power3.in', onUpdate: renderPortal }, 0)
+    .fromTo(cv, { scale: CAM0.s, x: CAM0.x, y: CAM0.y, transformOrigin: '50% 50%' }, { scale: 1, x: 0, y: 0, duration: 0.22, ease: 'power2.inOut', immediateRender: true }, 0)
+    .set(portal, { autoAlpha: 0 }, 0.2)
+    // 2. the film: bars, then the line, marker first then the type
+    .to(bar, { h: barH, duration: 0.07, ease: 'power2.out', onUpdate: setBar }, 0.17)
+    .to(kinL, { '--hl': 1, stagger: 0.03, duration: 0.05, ease: 'power2.inOut' }, 0.22)
+    .to(kinB, { '--ty': '0%', stagger: 0.03, duration: 0.05, ease: 'power3.out' }, 0.24)
+    .to(fr, { f: N - 1, ease: 'none', duration: 0.6, onUpdate: function () { want = fr.f; draw(want); } }, 0.2)
+    .to(kinB, { '--ty': '-110%', stagger: 0.02, duration: 0.05, ease: 'power2.in' }, 0.5)
+    .to(kinL, { '--hl': 0, stagger: 0.02, duration: 0.05, ease: 'power2.in' }, 0.53)
+    // 3. into the duck on the facade
+    .to(bar, { h: 0, duration: 0.06, ease: 'power2.in', onUpdate: setBar }, 0.76)
+    .fromTo(cv, { scale: 1 }, { scale: 16, ease: 'power3.in', duration: 0.18, immediateRender: false,
+        onStart: function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); } }, 0.8)
     .to('#heroY', { opacity: 1, duration: 0.03, ease: 'none' }, 0.97);
   ScrollTrigger.addEventListener('refresh', function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); });
 
@@ -193,63 +250,77 @@ document.body.classList.remove('no-js');
      .from('#maniSub', { opacity: 0, y: 30, duration: 0.2 }, 0.62)
      .fromTo('#maniDuck', { x: function () { return -window.innerWidth; }, rotation: -8 }, { x: 0, rotation: 0, ease: 'power2.out', duration: 0.5 }, 0.35);
 
-  /* ---------- TUNNEL: fly through the objectives ---------- */
+  /* ---------- OBJETIVOS: cinema type. Each word assembles from depth, gets marked, then breaks into the lens ---------- */
   var ITEMS = [
     { t: 'Verse profesional', s: 'Una imagen cuidada en cada publicación, para que te elijan con confianza.' },
     { t: 'Ordenar tus redes', s: 'Un perfil claro, con un estilo propio y un calendario que se cumple.', y: 1 },
     { t: 'Posicionar tu marca', s: 'Que te reconozcan en la calle, en el feed y en los medios.' },
-    { t: 'Generar confianza', s: 'Mostrar quién está detrás, cómo trabajás y lo que dicen tus clientes.' },
-    { t: 'Más consultas', s: 'Contenido pensado para que te escriban y te compren.', y: 1 },
-    { t: 'Difundir lo que hacés', s: 'Tus actividades, eventos y proyectos, contados como se merecen.' },
-    { t: 'Crecer', s: 'Contenido constante y de calidad que acompaña tu crecimiento.', y: 1 }
+    { t: 'Generar confianza', s: 'Mostrar quién está detrás, cómo trabajás y lo que dicen tus clientes.', y: 1 },
+    { t: 'Más consultas', s: 'Contenido pensado para que te escriban y te compren.' },
+    { t: 'Difundir lo que hacés', s: 'Tus actividades, eventos y proyectos, contados como se merecen.', y: 1 },
+    { t: 'Crecer', s: 'Contenido constante y de calidad que acompaña tu crecimiento.' }
   ];
-  var world = document.getElementById('world'), panes = [], GAP = 1300;
+  var world = document.getElementById('world'), cards = [];
+  function rnd(a, b) { return a + Math.random() * (b - a); }
   function buildTunnel() {
-    var vw = window.innerWidth, mob = vw < 760;
-    world.innerHTML = ''; panes = [];
-    var side = 1;
-    ITEMS.forEach(function (it, i) {
+    world.innerHTML = ''; cards = [];
+    ITEMS.forEach(function (it) {
       var el = document.createElement('div');
-      if (it.img) {
-        el.className = 'pane ph' + (it.v ? ' v' : '');
-        el.innerHTML = '<img src="' + it.img + '" alt="" loading="lazy" decoding="async">';
-      } else {
-        el.className = 'pane word' + (it.y ? ' y' : '');
-        el.innerHTML = '<span>' + it.t + '</span><small>' + it.s + '</small>';
-      }
+      el.className = 'cine' + (it.y ? ' y' : '');
+      var letters = [];
+      var html = it.t.split(' ').map(function (w) {
+        return '<span class="tk"><i class="mk"></i>' + w.split('').map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</span>';
+      }).join(' ');
+      el.innerHTML = '<div class="ct">' + html + '</div><p class="cs"><span>' + it.s + '</span></p>';
       world.appendChild(el);
-      var w = el.offsetWidth, h = el.offsetHeight;
-      var x = -w / 2;
-      var y = -h / 2;
-      if (it.img) side = -side;
-      var z = -(i * GAP + 500);
-      panes.push({ el: el, x: x, y: y, z: z, word: !it.img });
-      gsap.set(el, { x: x, y: y, z: z, opacity: 0 });
+      el.querySelectorAll('.ct b').forEach(function (b, j, all) {
+        var k = j / Math.max(1, all.length - 1);
+        letters.push({ el: b, d: k * 0.14, inn: { x: rnd(-60, 60), y: rnd(-260, 260), z: rnd(-2600, -900), rx: rnd(-110, 110), ry: rnd(-70, 70) },
+          out: { x: (k - 0.5) * rnd(500, 1100), y: rnd(-420, 420), z: rnd(500, 820), rz: rnd(-40, 40) }, d2: rnd(0, 0.08) });
+      });
+      cards.push({ el: el, L: letters, mk: el.querySelectorAll('.mk'), cs: el.querySelector('.cs span') });
     });
   }
   buildTunnel();
-  var tunN = document.getElementById('tunN'), words = panes.filter(function (p) { return p.word; });
-  var cam = { z: 0 }, total = (ITEMS.length - 1) * GAP + 500;
+  var tunN = document.getElementById('tunN'), tunSeg = { p: 0 };
+  function eo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }       // expo out
+  function ei(t) { return t * t * t; }                                     // cubic in
+  function cl(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
   function renderTunnel() {
-    gsap.set(world, { z: cam.z });
-    var near = 0;
-    panes.forEach(function (p) {
-      var d = p.z + cam.z; // >0 means passed the camera
-      var o;
-      if (d > 320 || d < -1300) o = 0;
-      else if (d > 0) o = 1 - d / 320;
-      else if (d < -500) { o = (d + 1300) / 800; o = o * o; }
-      else o = 1;
-      p.el.style.opacity = o.toFixed(3);
-      p.el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
+    var n = cards.length, P = tunSeg.p * n, active = Math.min(n - 1, Math.floor(P));
+    cards.forEach(function (c, i) {
+      var p = P - i; // local 0..1 while this word owns the screen
+      if (p < -0.05 || p > 1.05) { if (c.el.style.visibility !== 'hidden') c.el.style.visibility = 'hidden'; return; }
+      c.el.style.visibility = 'visible';
+      var last = i === n - 1;
+      c.L.forEach(function (l) {
+        var a = eo(cl((p - l.d) / 0.34)), o = last ? 0 : ei(cl((p - 0.74 - l.d2) / 0.22));
+        var x = l.inn.x * (1 - a) + l.out.x * o, y = l.inn.y * (1 - a) + l.out.y * o, z = l.inn.z * (1 - a) + l.out.z * o;
+        var blur = (1 - a) * 16 + o * 12, op = a * (1 - o);
+        l.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(0) + 'px) rotateX(' + (l.inn.rx * (1 - a)).toFixed(1) + 'deg) rotateY(' + (l.inn.ry * (1 - a)).toFixed(1) + 'deg) rotate(' + (l.out.rz * o).toFixed(1) + 'deg)';
+        l.el.style.opacity = op.toFixed(3);
+        l.el.style.filter = blur > 0.4 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
+      });
+      // the marker sweeps in from the left, and leaves to the right
+      var mIn = eo(cl((p - 0.5) / 0.12)), mOut = last ? 0 : cl((p - 0.7) / 0.06);
+      c.el.classList.toggle('on', mIn > 0.45 && mOut < 0.5);
+      c.mk.forEach(function (m, k) {
+        var sh = k * 0.03, a = eo(cl((p - 0.5 - sh) / 0.12));
+        m.style.transformOrigin = mOut > 0 ? '100% 50%' : '0 50%';
+        m.style.transform = 'translateZ(-2px) scaleX(' + (mOut > 0 ? 1 - mOut : a).toFixed(3) + ')';
+      });
+      // the line under it: a slit that opens
+      var sIn = eo(cl((p - 0.54) / 0.12)), sOut = last ? 0 : cl((p - 0.7) / 0.06);
+      c.cs.style.opacity = (Math.min(1, sIn * 4) * (1 - sOut)).toFixed(3);
+      c.cs.style.clipPath = 'inset(0 ' + ((1 - sIn) * 100).toFixed(1) + '% 0 ' + (sOut * 100).toFixed(1) + '%)';
+      c.cs.style.transform = 'translateY(' + ((1 - sIn) * 14).toFixed(1) + 'px)';
     });
-    var best = 1e9; words.forEach(function (p, i) { var ad = Math.abs(p.z + cam.z); if (ad < best) { best = ad; near = i; } });
-    tunN.textContent = String(near + 1).padStart(2, '0');
+    tunN.textContent = String(active + 1).padStart(2, '0');
   }
-  gsap.to(cam, { z: total, ease: 'none', onUpdate: renderTunnel,
-    scrollTrigger: { trigger: '.tunnel', start: 'top top', end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true } });
+  gsap.to(tunSeg, { p: 1, ease: 'none', onUpdate: renderTunnel,
+    scrollTrigger: { trigger: '.tunnel', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
   renderTunnel();
-  ScrollTrigger.addEventListener('refreshInit', function () { buildTunnel(); words = panes.filter(function (p) { return p.word; }); renderTunnel(); });
+  ScrollTrigger.addEventListener('refreshInit', function () { buildTunnel(); renderTunnel(); });
   gsap.from('.tun-head', { opacity: 0, y: 30, scrollTrigger: { trigger: '.tunnel', start: 'top 60%', end: 'top top', scrub: true } });
 
   /* ---------- EQUIPO: zoom into the letter ---------- */
@@ -317,16 +388,12 @@ document.body.classList.remove('no-js');
   });
   gsap.from('.packs-head h2', { yPercent: 60, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: '.packs', start: 'top 75%' } });
 
-  /* ---------- ADICIONALES: belts ---------- */
-  var EX = ['Videos para redes', 'Sesión de fotos', 'Historias, comentarios y mensajes', 'Mini entrevistas', 'Spot publicitario', 'Entrevistas en medios', 'Posicionamiento en medios', 'Capacitación a tu equipo', 'Cobertura de eventos', 'Publicidad para radio'];
-  function belt(id, list) {
-    var b = document.getElementById(id), one = list.map(function (t) { return '<span class="it"><img src="img/logo/crearte-personaje-amarillo.svg" alt="">' + t + '</span>'; }).join('');
-    b.innerHTML = one + one;
-  }
-  belt('belt1', EX.slice(0, 5).concat(EX.slice(5, 7)));
-  belt('belt2', EX.slice(5).concat(EX.slice(0, 3)));
-  gsap.fromTo('#belt1', { xPercent: 0 }, { xPercent: -35, ease: 'none', scrollTrigger: { trigger: '.extra', start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
-  gsap.fromTo('#belt2', { xPercent: -35 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.extra', start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
+  /* ---------- ADICIONALES: each line is cut in, like a title card ---------- */
+  gsap.utils.toArray('.ex-list li').forEach(function (li, i) {
+    gsap.fromTo(li, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'expo.out', delay: (i % 2) * 0.08,
+      scrollTrigger: { trigger: li, start: 'top 90%' } });
+    gsap.from(li.querySelector('span'), { yPercent: 110, duration: 0.9, ease: 'power4.out', delay: 0.1 + (i % 2) * 0.08, scrollTrigger: { trigger: li, start: 'top 90%' } });
+  });
   gsap.from('.extra-head > *', { y: 40, opacity: 0, stagger: 0.1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.extra', start: 'top 75%' } });
 
   /* ---------- CIERRE: tu marca en movimiento ---------- */
@@ -343,7 +410,7 @@ document.body.classList.remove('no-js');
 
   var heroEl = document.getElementById('hero');
   /* nav logo goes white over dark scenes */
-  [['#hero', function () { return 'top top'; }, function () { return 'top+=' + Math.round((heroEl.offsetHeight - innerHeight) * 0.93) + ' top'; }], ['#eqIntro', function () { var el = document.getElementById('eqIntro'); return 'top+=' + Math.round((el.offsetHeight - innerHeight) * 0.79) + ' top'; }], ['.mv', 'bottom 40px'], ['footer', 'bottom top']].forEach(function (d) {
+  [['#hero', function () { return 'top+=' + Math.round((heroEl.offsetHeight - innerHeight) * 0.16) + ' top'; }, function () { return 'top+=' + Math.round((heroEl.offsetHeight - innerHeight) * 0.93) + ' top'; }], ['#eqIntro', function () { var el = document.getElementById('eqIntro'); return 'top+=' + Math.round((el.offsetHeight - innerHeight) * 0.79) + ' top'; }], ['.mv', 'bottom 40px'], ['footer', 'bottom top']].forEach(function (d) {
     ScrollTrigger.create({ trigger: d[0], start: d.length > 2 ? d[1] : 'top 40px', end: d.length > 2 ? d[2] : d[1], invalidateOnRefresh: true, onToggle: function (s) { nav.classList.toggle('dark', s.isActive); } });
     
   });
@@ -353,7 +420,20 @@ document.body.classList.remove('no-js');
     ScrollTrigger.create({ trigger: d[0], start: d[1], endTrigger: d[2], end: d[3], invalidateOnRefresh: true, onToggle: function (s) { nav.classList.toggle('yel', s.isActive); } });
   });
 
-  ScrollTrigger.addEventListener('refresh', function () { nav.classList.toggle('dark', ScrollTrigger.getAll().some(function (t) { return t.vars.onToggle && t.vars.onToggle.toString().indexOf("'dark'") > -1 && (t.isActive || (window.scrollY <= 1 && t.trigger && t.trigger.id === 'hero')); })); });
+  ScrollTrigger.addEventListener('refresh', function () { nav.classList.toggle('dark', ScrollTrigger.getAll().some(function (t) { return t.vars.onToggle && t.vars.onToggle.toString().indexOf("'dark'") > -1 && t.isActive; })); });
+
+  /* ---------- living surfaces ---------- */
+  [['.tun-stage', 'hormigon-claro'], ['.people', 'revoque-liso'], ['.packs', 'papel-algodon'], ['.extra', 'revoque-liso'], ['.close-stage', 'revoque-franja-amarilla', 'tint'], ['.mani-stage', 'revoque-liso', 'y']].forEach(function (d) {
+    var host = document.querySelector(d[0]); if (!host) return;
+    var life = document.createElement('div'); life.className = 'life'; life.setAttribute('aria-hidden', 'true');
+    life.innerHTML = '<i class="tex"></i><i class="glow"></i><i class="blinds"></i><i class="gr"></i>';
+    life.style.setProperty('--tex', 'url(img/bg/' + d[1] + '.webp)');
+    if (d[2] === 'y') life.querySelector('.tex').style.cssText = 'opacity:.12;mix-blend-mode:multiply';
+    if (d[2] === 'tint') life.querySelector('.glow').insertAdjacentHTML('beforebegin', '<i class="tint"></i>');
+    host.classList.add('has-life'); host.insertBefore(life, host.firstChild);
+    var sec = host.closest('section') || host;
+    gsap.fromTo(life.querySelector('.tex'), { yPercent: -5, scale: 1.04 }, { yPercent: 5, scale: 1.1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
 
   function buildTunnelStatic() {}
 })();
