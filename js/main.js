@@ -266,7 +266,7 @@ document.body.classList.remove('no-js');
   var WORLDS = [A, Pp, A, Y, A, Pp, A];   // the stage behind the last world is yellow
   var SVGNS = 'http://www.w3.org/2000/svg';
   var world = document.getElementById('world'), tunStage = document.getElementById('tunStage'), tunHead = document.querySelector('.tun-head'), tunCount = document.querySelector('.tun-count');
-  var layers = [];
+  var layers = [], GL = window.BSD_GLYPHS, TRACK = -10;   // -0.005em in font units
   function lines(t, mob) {
     var w = t.toUpperCase().split(' ');
     if (!mob || t.length <= 11 || w.length < 2) return [w.join(' ')];
@@ -274,36 +274,72 @@ document.body.classList.remove('no-js');
     for (var k = 1; k < w.length; k++) { var a = w.slice(0, k).join(' '), b = w.slice(k).join(' '), d = Math.abs(a.length - b.length); if (!best || d < best.d) best = { d: d, l: [a, b] }; }
     return best.l;
   }
+  // where to dive: the middle of the longest vertical run of ink in the letter (its stem), measured on the real glyph
+  function stemOf(ch) { return stemOfG(GL, ch); }
+  function stemOfG(GL, ch) {
+    var F = 200, g = GL.g[ch], c = document.createElement('canvas'), x = c.getContext('2d');
+    var w = Math.ceil(g.a * F / GL.upm) + 4, h = Math.ceil(F * 1.3);
+    c.width = w; c.height = h; x.setTransform(F / GL.upm, 0, 0, F / GL.upm, 0, F); x.fill(new Path2D(g.d));
+    var d = x.getImageData(0, 0, w, h).data, best = { n: 0, col: w / 2, mid: F * 0.65 };
+    for (var col = 0; col < w; col++) {
+      var run = 0, s0 = 0;
+      for (var r = 0; r <= h; r++) {
+        var ink = r < h && d[(r * w + col) * 4 + 3] > 200;
+        if (ink) { if (!run) s0 = r; run++; }
+        else if (run) { if (run > best.n) best = { n: run, col: col, mid: s0 + run / 2, s: s0 }; run = 0; }
+      }
+    }
+    // the stem = the neighbouring columns that are inked over most of that same run
+    function full(col) { var k = 0; for (var r = best.s; r < best.s + best.n; r++) if (d[(r * w + col) * 4 + 3] > 200) k++; return k >= best.n * 0.92; }
+    var l = best.col, rr = best.col;
+    while (l > 0 && full(l - 1)) l--;
+    while (rr < w - 1 && full(rr + 1)) rr++;
+    return { dx: (l + rr + 1) / 2 / F, dy: (best.mid - F) / F };
+  }
   function buildTunnel() {
     var W = tunStage.clientWidth, H = tunStage.clientHeight, mob = W < 760;
     world.innerHTML = ''; layers = [];
     ITEMS.forEach(function (it, i) {
       var L = document.createElement('div'); L.className = 'zl'; L.style.zIndex = 50 - i;
       var svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
-      var id = 'zm' + i;
-      svg.innerHTML = '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><rect width="' + W + '" height="' + H + '" fill="#fff"/><text class="zt" fill="#000" fill-opacity="0" text-anchor="middle"></text></mask></defs>' +
-        '<rect width="' + W + '" height="' + H + '" fill="' + WORLDS[i].bg + '" mask="url(#' + id + ')"/>';
+      // the letters are painted in the colour of the next world: diving through one lands you there.
+      // No masks and no CSS scale: the zoom is a viewBox change, so the type is re-drawn as vectors at every step (always sharp).
+      var nextBg = i < ITEMS.length - 1 ? WORLDS[i + 1].bg : '#FFCC00';
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.innerHTML = '<rect x="-1" y="-1" width="' + (W + 2) + '" height="' + (H + 2) + '" fill="' + WORLDS[i].bg + '"/><g class="zt" fill="' + nextBg + '" fill-opacity="0"></g>';
       L.appendChild(svg);
       var sub = document.createElement('p'); sub.className = 'zs'; sub.style.color = WORLDS[i].ink; sub.textContent = it.s; L.appendChild(sub);
       world.appendChild(L);
-      var tx = svg.querySelector('.zt'), ls = lines(it.t, mob), fs = 100;
-      tx.setAttribute('font-size', fs);
-      ls.forEach(function (ln) { var sp = document.createElementNS(SVGNS, 'tspan'); sp.textContent = ln; sp.setAttribute('x', W / 2); tx.appendChild(sp); });
+      // the words are drawn as real glyph outlines (paths), not <text>: text in Chrome shifts at extreme zoom, paths never do
+      var tx = svg.querySelector('.zt'), ls = lines(it.t, mob);
+      var lay = ls.map(function (ln) {   // glyph positions in font units
+        var x = 0, pos = [];
+        for (var k = 0; k < ln.length; k++) {
+          var ch = ln[k], g = GL.g[ch] || GL.g[' '];
+          pos.push({ ch: ch, x: x, g: g });
+          x += g.a + (GL.k[ch + (ln[k + 1] || '')] || 0) + (k < ln.length - 1 ? TRACK : 0);
+        }
+        return { pos: pos, w: x };
+      });
+      var wmax = Math.max.apply(null, lay.map(function (l) { return l.w; }));
       // fit: widest line to 90% of the width, block to 62% of the height
-      var spans = tx.querySelectorAll('tspan'), wmax = 0;
-      spans.forEach(function (sp) { wmax = Math.max(wmax, sp.getComputedTextLength()); });
-      fs = Math.min(fs * (W * (mob ? 0.92 : 0.9)) / wmax, H * 0.62 / (ls.length * 0.9));
-      tx.setAttribute('font-size', fs.toFixed(1));
+      var fs = Math.min(W * (mob ? 0.92 : 0.9) / (wmax / GL.upm), H * 0.62 / (ls.length * 0.9)), u = fs / GL.upm;
       var lh = fs * 0.9, top = H / 2 - (ls.length * lh) / 2 + fs * 0.74 - (mob ? H * 0.04 : H * 0.03);
-      spans.forEach(function (sp, k) { sp.setAttribute('y', (top + k * lh).toFixed(1)); });
       // the letter we dive into: an I if there is one, otherwise a letter with a straight stem
-      var str = ls.join(''), idx = -1, frac = 0.5;
-      for (var c = 0; c < str.length; c++) if (str[c] === 'I') { idx = c; break; }
-      if (idx < 0) { for (c = 0; c < str.length; c++) if ('EDNLRPBFHMK'.indexOf(str[c]) > -1) { idx = c; frac = 0.2; break; } }
-      var ex = tx.getExtentOfChar(Math.max(0, idx));
-      var o = { x: ex.x + ex.width * frac, y: ex.y + ex.height * 0.56 };
-      L.style.transformOrigin = o.x.toFixed(1) + 'px ' + o.y.toFixed(1) + 'px';
-      layers.push({ el: L, tx: tx, sub: sub, last: i === ITEMS.length - 1 });
+      var pick = null;
+      lay.forEach(function (l, k) { l.pos.forEach(function (q) { if (!pick && q.ch === 'I') pick = { q: q, k: k, l: l }; }); });
+      if (!pick) lay.forEach(function (l, k) { l.pos.forEach(function (q) { if (!pick && 'EDNLRPBFHMK'.indexOf(q.ch) > -1) pick = { q: q, k: k, l: l }; }); });
+      if (!pick) pick = { q: lay[0].pos[0], k: 0, l: lay[0] };
+      var html = '';
+      lay.forEach(function (l, k) {
+        var x0 = W / 2 - l.w * u / 2, by = top + k * lh;
+        l.x0 = x0; l.by = by;
+        l.pos.forEach(function (q) { if (q.g.d) html += '<path transform="translate(' + (x0 + q.x * u).toFixed(2) + ' ' + by.toFixed(2) + ') scale(' + u.toFixed(5) + ')" d="' + q.g.d + '"/>'; });
+      });
+      tx.innerHTML = html;
+      var st = stemOf(pick.q.ch);
+      var o = { x: pick.l.x0 + pick.q.x * u + st.dx * fs, y: pick.l.by + st.dy * fs };
+      layers.push({ el: L, svg: svg, tx: tx, sub: sub, W: W, H: H, ox: o.x, oy: o.y, vb: '', last: i === ITEMS.length - 1 });
     });
   }
   var tunN = document.getElementById('tunN'), tunSeg = { p: 0 }, tunActive = -1;
@@ -315,16 +351,18 @@ document.body.classList.remove('no-js');
     var n = layers.length, P = tunSeg.p * n, act = Math.min(n - 1, Math.floor(P));
     layers.forEach(function (Ly, i) {
       var p = P - i;
-      if (p > 1 && !Ly.last) { Ly.el.style.visibility = 'hidden'; return; }   // already flown through
-      if (p < -1.05) { Ly.el.style.visibility = 'hidden'; return; }           // too far behind to be seen
-      Ly.el.style.visibility = 'visible';
+      // only the world we are in is drawn: what shows through its letters is painted by the layer itself
+      var on = i === act;
+      if (!on) { if (Ly.on !== false) { Ly.el.style.visibility = 'hidden'; Ly.on = false; } return; }
+      if (Ly.on !== true) { Ly.el.style.visibility = 'visible'; Ly.on = true; }
       // the word is cut in as soon as we arrive in this world
       var w = i === 0 ? 1 : eo(cl(p / 0.14));
       Ly.tx.setAttribute('fill-opacity', w.toFixed(3));
       // dive: hold, then accelerate into the letter
       var z = Ly.last ? 0 : ei(cl((p - 0.5) / 0.5)), arrive = i === 0 ? 0 : (1 - eo(cl(p / 0.16))) * 0.18;
       var sc = 1 + arrive + z * 90;
-      Ly.el.style.transform = 'scale(' + sc.toFixed(4) + ')';
+      var vw = Ly.W / sc, vh = Ly.H / sc, vb = (Ly.ox - Ly.ox / sc).toFixed(2) + ' ' + (Ly.oy - Ly.oy / sc).toFixed(2) + ' ' + vw.toFixed(2) + ' ' + vh.toFixed(2);
+      if (vb !== Ly.vb) { Ly.svg.setAttribute('viewBox', vb); Ly.vb = vb; }
       var so = cl((p - 0.12) / 0.1) * (Ly.last ? 1 : 1 - cl((p - 0.44) / 0.06));
       Ly.sub.style.opacity = so.toFixed(3);
       Ly.sub.style.transform = 'translate(-50%,' + ((1 - cl((p - 0.12) / 0.1)) * 18).toFixed(1) + 'px)';
@@ -343,23 +381,43 @@ document.body.classList.remove('no-js');
   ScrollTrigger.addEventListener('refreshInit', function () { if (tunStage.clientWidth !== tunW || !layers.length) { tunW = tunStage.clientWidth; tunInit(); } });
 
   /* ---------- EQUIPO: zoom into the letter ---------- */
-  var mask = document.getElementById('eqMask'), eqL = gsap.utils.toArray('#eq-h span');
-  function maskOrigin() {
-    // layout position (ignores the letters' own animation transforms)
-    var l = eqL[3], x = 0, y = 0, el = l;
-    while (el && el !== mask) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
-    var fs = parseFloat(getComputedStyle(l).fontSize);
-    gsap.set(mask, { transformOrigin: (x + l.offsetWidth / 2) + 'px ' + (y + l.offsetHeight / 2 + fs * 0.06) + 'px' });
+  // the word is drawn as real outlines (crearte Sans) cut out of a dark sheet; the zoom is a viewBox change,
+  // so the letters are re-drawn as vectors at every step: sharp at any scale, and no blend mode to composite
+  var mask = document.getElementById('eqMask'), eqSvg = document.getElementById('eqSvg'), EQ = window.CREARTE_GLYPHS;
+  var eqStage = document.querySelector('.eq-stage'), eqL = [], eqZ = { s: 1 }, eqG = { W: 0, H: 0, ox: 0, oy: 0, vb: '' };
+  function buildEq() {
+    var W = eqStage.clientWidth, H = eqStage.clientHeight, fs = Math.max(96, Math.min(420, W * 0.26)), u = fs / EQ.upm;
+    var word = 'equipo', x = 0, pos = [];
+    for (var k = 0; k < word.length; k++) { var g = EQ.g[word[k]]; pos.push({ g: g, x: x, ch: word[k] }); x += g.a + (k < word.length - 1 ? -0.02 * EQ.upm : 0); }
+    var x0 = W / 2 - x * u / 2, by = H / 2 + (EQ.asc + EQ.desc) / 2 * u;
+    var html = '<defs><mask id="eqM" maskUnits="userSpaceOnUse" x="' + (-W) + '" y="' + (-H) + '" width="' + 3 * W + '" height="' + 3 * H + '"><rect x="' + (-W) + '" y="' + (-H) + '" width="' + 3 * W + '" height="' + 3 * H + '" fill="#fff"/>';
+    pos.forEach(function (q) { html += '<g class="eqL"><path fill="#000" transform="translate(' + (x0 + q.x * u).toFixed(2) + ' ' + by.toFixed(2) + ') scale(' + u.toFixed(5) + ')" d="' + q.g.d + '"/></g>'; });
+    html += '</mask></defs><rect x="' + (-W) + '" y="' + (-H) + '" width="' + 3 * W + '" height="' + 3 * H + '" fill="#0c0d0e" mask="url(#eqM)"/>';
+    if (!eqL.length) { eqSvg.innerHTML = html; eqL = Array.prototype.slice.call(eqSvg.querySelectorAll('.eqL')); }
+    else {   // resize: keep the same elements (the timeline animates them), only move them
+      var tmp = document.createElementNS(SVGNS, 'svg'); tmp.innerHTML = html;
+      var nr = tmp.querySelectorAll('rect'), orr = eqSvg.querySelectorAll('rect'), nm = tmp.querySelector('mask'), om = eqSvg.querySelector('mask');
+      ['x', 'y', 'width', 'height'].forEach(function (at) { om.setAttribute(at, nm.getAttribute(at)); for (var r = 0; r < orr.length; r++) orr[r].setAttribute(at, nr[r].getAttribute(at)); });
+      var np = tmp.querySelectorAll('path'); eqL.forEach(function (gl, r) { gl.firstChild.setAttribute('transform', np[r].getAttribute('transform')); });
+    }
+    // dive into the stem of the i
+    var iq = pos[3], st = stemOfG(EQ, 'i');
+    eqG = { W: W, H: H, ox: x0 + iq.x * u + st.dx * fs, oy: by + st.dy * fs, vb: '' };
+    eqZoom();
   }
-  maskOrigin();
-  if (document.fonts) document.fonts.ready.then(function () { maskOrigin(); ScrollTrigger.refresh(); });
-  ScrollTrigger.addEventListener('refresh', maskOrigin);
+  function eqZoom() {
+    var sc = eqZ.s, vb = (eqG.ox - eqG.ox / sc).toFixed(2) + ' ' + (eqG.oy - eqG.oy / sc).toFixed(2) + ' ' + (eqG.W / sc).toFixed(2) + ' ' + (eqG.H / sc).toFixed(2);
+    if (vb !== eqG.vb) { eqSvg.setAttribute('viewBox', vb); eqG.vb = vb; }
+  }
+  buildEq();
+  var eqW = eqStage.clientWidth;
+  ScrollTrigger.addEventListener('refreshInit', function () { if (eqStage.clientWidth !== eqW) { eqW = eqStage.clientWidth; buildEq(); } });
   var etl = gsap.timeline({ scrollTrigger: { trigger: '#eqIntro', start: 'top top', end: 'bottom bottom', scrub: 0.35, invalidateOnRefresh: true } });
-  etl.fromTo(eqL, { yPercent: 120, rotation: function (i) { return i % 2 ? 14 : -14; }, opacity: 0 }, { yPercent: 0, rotation: 0, opacity: 1, stagger: 0.025, duration: 0.2, ease: 'back.out(1.6)' }, 0)
+  etl.fromTo(eqL, { y: function () { return eqG.H * 0.3; }, rotation: function (i) { return i % 2 ? 14 : -14; }, opacity: 0, transformOrigin: '50% 50%' }, { y: 0, rotation: 0, opacity: 1, stagger: 0.025, duration: 0.2, ease: 'back.out(1.6)' }, 0)
      .fromTo('#eqScene', { scale: 1.35 }, { scale: 1, ease: 'none', duration: 1 }, 0)
      .fromTo('#eqSub', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.1 }, 0.16)
      .to('#eqSub', { opacity: 0, y: -10, duration: 0.06 }, 0.34)
-     .fromTo(mask, { scale: 1 }, { scale: 110, ease: 'power3.in', duration: 0.46 }, 0.34)
+     .fromTo(eqZ, { s: 1 }, { s: 110, ease: 'power3.in', duration: 0.46, onUpdate: eqZoom }, 0.34)
      .to('#eqFlash', { opacity: 0.9, duration: 0.03, ease: 'none' }, 0.78)
      .set(mask, { autoAlpha: 0 }, 0.81)
      .to('#eqFlash', { opacity: 0, duration: 0.12, ease: 'power2.out' }, 0.81)
@@ -396,7 +454,9 @@ document.body.classList.remove('no-js');
       mvKeys.forEach(function (k) {
         var r = k.getBoundingClientRect(), a = Math.max(0, Math.min(1, (mid - r.left) / (r.width * 0.9)));
         k.firstChild.style.transform = 'scaleX(' + a.toFixed(3) + ')';
-        k.classList.toggle('on', a > 0.97);
+        // the word darkens exactly where the marker has passed under it
+        var em = parseFloat(getComputedStyle(k).fontSize) * 0.08, cov = (a * (r.width + 2 * em) - em) / r.width;
+        k.lastChild.style.setProperty('--a', Math.max(0, Math.min(1, cov)).toFixed(3));
       });
     } });
   mvT.fromTo(mvLine, { x: 0 }, { x: function () { return -(mvLine.scrollWidth - window.innerWidth * 0.35); }, ease: 'none', duration: 1 }, 0)
