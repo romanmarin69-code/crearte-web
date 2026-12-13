@@ -33,7 +33,7 @@ document.body.classList.remove('no-js');
   var cur = -1, want = 0;
   function src(i) { return 'img/hero/' + set + '/f' + String(i + 1).padStart(3, '0') + '.webp'; }
   function sizeCanvas() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
     cur = -1; draw(want);
   }
@@ -70,7 +70,7 @@ document.body.classList.remove('no-js');
   function progress() { if (!started && frames[0] && frames[0].naturalWidth) start(); }
   function load(i) {
     var im = new Image(); im.decoding = 'async'; frames[i] = im;
-    im.onload = im.onerror = function () { loaded++; if (i === 0 || Math.abs(i - want) < 2) { cur = -1; draw(want); } progress(); next(); };
+    im.onload = im.onerror = function () { if (im.decode) im.decode().catch(function () {}); loaded++; if (i === 0 || Math.abs(i - want) < 2) { cur = -1; draw(want); } progress(); next(); };
     im.src = src(i);
   }
   // frames stream in order, six at a time: the opening ones arrive first and nothing competes with them
@@ -83,7 +83,7 @@ document.body.classList.remove('no-js');
   gsap.registerPlugin(ScrollTrigger);
   var lenis = null;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.13, wheelMultiplier: 1, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
@@ -182,9 +182,9 @@ document.body.classList.remove('no-js');
   /* ---------- rain in front of the lens: speed follows the scroll ---------- */
   var rain = document.getElementById('rain'), rx = rain.getContext('2d'), drops = [], rainOn = true, vel = 0;
   function sizeRain() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var dpr = 1;
     rain.width = Math.round(rain.clientWidth * dpr); rain.height = Math.round(rain.clientHeight * dpr);
-    var n = Math.round(rain.width * rain.height / 14000); drops = [];
+    var n = Math.round(rain.width * rain.height / 22000); drops = [];
     for (var i = 0; i < n; i++) drops.push({ x: Math.random() * rain.width, y: Math.random() * rain.height, z: 0.3 + Math.random() * 0.9 });
   }
   sizeRain();
@@ -218,7 +218,7 @@ document.body.classList.remove('no-js');
   })();
   var kinL = gsap.utils.toArray('#heroH span'), kinB = gsap.utils.toArray('#heroH b');
   var fr = { f: 0 };
-  var htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.7, invalidateOnRefresh: true,
+  var htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.35, invalidateOnRefresh: true,
     onUpdate: function (s) { vel = s.getVelocity(); },
     onToggle: function (s) { rainOn = s.isActive; if (!rainOn) rx.clearRect(0, 0, rain.width, rain.height); } } });
   htl
@@ -296,10 +296,9 @@ document.body.classList.remove('no-js');
       c.L.forEach(function (l) {
         var a = eo(cl((p - l.d) / 0.34)), o = last ? 0 : ei(cl((p - 0.74 - l.d2) / 0.22));
         var x = l.inn.x * (1 - a) + l.out.x * o, y = l.inn.y * (1 - a) + l.out.y * o, z = l.inn.z * (1 - a) + l.out.z * o;
-        var blur = (1 - a) * 16 + o * 12, op = a * (1 - o);
+        var op = a * (1 - o);
         l.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(0) + 'px) rotateX(' + (l.inn.rx * (1 - a)).toFixed(1) + 'deg) rotateY(' + (l.inn.ry * (1 - a)).toFixed(1) + 'deg) rotate(' + (l.out.rz * o).toFixed(1) + 'deg)';
         l.el.style.opacity = op.toFixed(3);
-        l.el.style.filter = blur > 0.4 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
       });
       // the marker sweeps in from the left, and leaves to the right
       var mIn = eo(cl((p - 0.5) / 0.12)), mOut = last ? 0 : cl((p - 0.7) / 0.06);
@@ -318,7 +317,7 @@ document.body.classList.remove('no-js');
     tunN.textContent = String(active + 1).padStart(2, '0');
   }
   gsap.to(tunSeg, { p: 1, ease: 'none', onUpdate: renderTunnel,
-    scrollTrigger: { trigger: '.tunnel', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+    scrollTrigger: { trigger: '.tunnel', start: 'top top', end: 'bottom bottom', scrub: 0.35, invalidateOnRefresh: true } });
   renderTunnel();
   ScrollTrigger.addEventListener('refreshInit', function () { buildTunnel(); renderTunnel(); });
   gsap.from('.tun-head', { opacity: 0, y: 30, scrollTrigger: { trigger: '.tunnel', start: 'top 60%', end: 'top top', scrub: true } });
@@ -335,7 +334,7 @@ document.body.classList.remove('no-js');
   maskOrigin();
   if (document.fonts) document.fonts.ready.then(function () { maskOrigin(); ScrollTrigger.refresh(); });
   ScrollTrigger.addEventListener('refresh', maskOrigin);
-  var etl = gsap.timeline({ scrollTrigger: { trigger: '#eqIntro', start: 'top top', end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true } });
+  var etl = gsap.timeline({ scrollTrigger: { trigger: '#eqIntro', start: 'top top', end: 'bottom bottom', scrub: 0.35, invalidateOnRefresh: true } });
   etl.fromTo(eqL, { yPercent: 120, rotation: function (i) { return i % 2 ? 14 : -14; }, opacity: 0 }, { yPercent: 0, rotation: 0, opacity: 1, stagger: 0.025, duration: 0.2, ease: 'back.out(1.6)' }, 0)
      .fromTo('#eqScene', { scale: 1.35 }, { scale: 1, ease: 'none', duration: 1 }, 0)
      .fromTo('#eqSub', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.1 }, 0.16)
@@ -397,7 +396,7 @@ document.body.classList.remove('no-js');
   gsap.from('.extra-head > *', { y: 40, opacity: 0, stagger: 0.1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.extra', start: 'top 75%' } });
 
   /* ---------- CIERRE: tu marca en movimiento ---------- */
-  var ctl = gsap.timeline({ scrollTrigger: { trigger: '.close', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+  var ctl = gsap.timeline({ scrollTrigger: { trigger: '.close', start: 'top top', end: 'bottom bottom', scrub: 0.35 } });
   ctl.fromTo('#cl1', { xPercent: 5 }, { xPercent: -45, ease: 'none', duration: 1 }, 0)
      .fromTo('#cl2', { xPercent: -50 }, { xPercent: 0, ease: 'none', duration: 1 }, 0)
      .fromTo('#rider', { x: function () { return -window.innerWidth * 0.25; }, yPercent: -50 }, { x: function () { return window.innerWidth * 1.05; }, ease: 'none', duration: 1 }, 0)
@@ -421,19 +420,6 @@ document.body.classList.remove('no-js');
   });
 
   ScrollTrigger.addEventListener('refresh', function () { nav.classList.toggle('dark', ScrollTrigger.getAll().some(function (t) { return t.vars.onToggle && t.vars.onToggle.toString().indexOf("'dark'") > -1 && t.isActive; })); });
-
-  /* ---------- living surfaces ---------- */
-  [['.tun-stage', 'hormigon-claro'], ['.people', 'revoque-liso'], ['.packs', 'papel-algodon'], ['.extra', 'revoque-liso'], ['.close-stage', 'revoque-franja-amarilla', 'tint'], ['.mani-stage', 'revoque-liso', 'y']].forEach(function (d) {
-    var host = document.querySelector(d[0]); if (!host) return;
-    var life = document.createElement('div'); life.className = 'life'; life.setAttribute('aria-hidden', 'true');
-    life.innerHTML = '<i class="tex"></i><i class="glow"></i><i class="blinds"></i><i class="gr"></i>';
-    life.style.setProperty('--tex', 'url(img/bg/' + d[1] + '.webp)');
-    if (d[2] === 'y') life.querySelector('.tex').style.cssText = 'opacity:.12;mix-blend-mode:multiply';
-    if (d[2] === 'tint') life.querySelector('.glow').insertAdjacentHTML('beforebegin', '<i class="tint"></i>');
-    host.classList.add('has-life'); host.insertBefore(life, host.firstChild);
-    var sec = host.closest('section') || host;
-    gsap.fromTo(life.querySelector('.tex'), { yPercent: -5, scale: 1.04 }, { yPercent: 5, scale: 1.1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
 
   function buildTunnelStatic() {}
 })();
