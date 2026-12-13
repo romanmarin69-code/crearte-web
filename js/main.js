@@ -345,12 +345,15 @@ document.body.classList.remove('no-js');
   /* nav logo goes white over dark scenes */
   [['#hero', function () { return 'top top'; }, function () { return 'top+=' + Math.round((heroEl.offsetHeight - innerHeight) * 0.93) + ' top'; }], ['#eqIntro', function () { var el = document.getElementById('eqIntro'); return 'top+=' + Math.round((el.offsetHeight - innerHeight) * 0.79) + ' top'; }], ['.mv', 'bottom 40px'], ['footer', 'bottom top']].forEach(function (d) {
     ScrollTrigger.create({ trigger: d[0], start: d.length > 2 ? d[1] : 'top 40px', end: d.length > 2 ? d[2] : d[1], invalidateOnRefresh: true, onToggle: function (s) { nav.classList.toggle('dark', s.isActive); } });
+    
   });
 
   /* over yellow scenes the nav logo goes solid black so the duck never disappears */
   [['#hero', function () { return 'top+=' + Math.round((heroEl.offsetHeight - innerHeight) * 0.93) + ' top'; }, '.mani', 'bottom 40px'], ['.close', 'top 40px', '.close', 'bottom 40px']].forEach(function (d) {
     ScrollTrigger.create({ trigger: d[0], start: d[1], endTrigger: d[2], end: d[3], invalidateOnRefresh: true, onToggle: function (s) { nav.classList.toggle('yel', s.isActive); } });
   });
+
+  ScrollTrigger.addEventListener('refresh', function () { nav.classList.toggle('dark', ScrollTrigger.getAll().some(function (t) { return t.vars.onToggle && t.vars.onToggle.toString().indexOf("'dark'") > -1 && (t.isActive || (window.scrollY <= 1 && t.trigger && t.trigger.id === 'hero')); })); });
 
   function buildTunnelStatic() {}
 })();
