@@ -71,11 +71,13 @@ document.body.classList.remove('no-js');
   }
   function load(i) {
     var im = new Image(); im.decoding = 'async'; frames[i] = im;
-    im.onload = im.onerror = function () { loaded++; if (i === 0 || Math.abs(i - want) < 2) { cur = -1; draw(want); } progress(); };
+    im.onload = im.onerror = function () { loaded++; if (i === 0 || Math.abs(i - want) < 2) { cur = -1; draw(want); } progress(); next(); };
     im.src = src(i);
   }
-  // first frames in order (needed to start), then the rest
-  for (var k = 0; k < N; k++) load(k);
+  // frames stream in order, six at a time: the opening ones arrive first and nothing competes with them
+  var queued = 0;
+  function next() { if (queued < N) load(queued++); }
+  for (var k = 0; k < 6; k++) next();
   setTimeout(function () { if (!started) start(); }, 7000); // never hold the page hostage
 
   /* ---------- smooth scroll ---------- */
@@ -99,7 +101,7 @@ document.body.classList.remove('no-js');
 
   function start() {
     started = true;
-    sizeCanvas(); layoutPortal();
+    sizeCanvas();
     gsap.to(loader, { autoAlpha: 0, duration: 0.7, ease: 'power2.inOut', delay: 0.15, onComplete: function () { loader.remove(); } });
     if (lenis) lenis.start();
     intro();
@@ -112,64 +114,29 @@ document.body.classList.remove('no-js');
     nav.classList.toggle('hide', y > lastY && y > 200); lastY = y;
   } });
 
-  /* ---------- PORTAL: the logo on the wall, the duck is a window ---------- */
-  var stage = document.getElementById('heroStage'), portal = document.getElementById('portal');
-  var hole = document.getElementById('hole'), edge = document.getElementById('duckEdge'), word = document.getElementById('word');
-  var paper = document.getElementById('paper'), tint = document.getElementById('paperTint'), pmR = document.getElementById('pmR');
-  var LOGO = { w: 2017.28, h: 665.5 }, PW = 0, PH = 0, base = { s: 1, tx: 0, ty: 0 }, C = { x: 0, y: 0 };
-  var pst = { k: 1, open: 0, t: 0 };
-  function duckCenter() {
-    var bb = hole.getBBox(), best = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }, pt = portal.createSVGPoint ? portal.createSVGPoint() : null;
-    if (pt && hole.isPointInFill) {
-      // find the point of the body that is deepest inside the shape (coarse search)
-      var bestD = -1;
-      for (var gy = 0.25; gy <= 0.7; gy += 0.05) for (var gx = 0.2; gx <= 0.8; gx += 0.05) {
-        var x = bb.x + bb.width * gx, y = bb.y + bb.height * gy, d = 0;
-        pt.x = x; pt.y = y; if (!hole.isPointInFill(pt)) continue;
-        for (var r = 4; r < 200; r += 4) { var ok = true;
-          for (var a = 0; a < 8 && ok; a++) { pt.x = x + Math.cos(a * Math.PI / 4) * r; pt.y = y + Math.sin(a * Math.PI / 4) * r; ok = hole.isPointInFill(pt); }
-          if (!ok) break; d = r; }
-        if (d > bestD) { bestD = d; best = { x: x, y: y }; }
-      }
-    }
-    return best;
-  }
-  function layoutPortal() {
-    PW = stage.clientWidth; PH = stage.clientHeight;
-    portal.setAttribute('viewBox', '0 0 ' + PW + ' ' + PH);
-    [pmR, paper, tint].forEach(function (el) { el.setAttribute('width', PW); el.setAttribute('height', PH); });
-    var mob = PW < 760;
-    var s0 = Math.min(PW * (mob ? 0.9 : 0.74) / LOGO.w, PH * 0.42 / LOGO.h);
-    base = { s: s0, tx: (PW - LOGO.w * s0) / 2, ty: PH * (mob ? 0.36 : 0.4) - LOGO.h * s0 / 2 };
-    // the duck must not depend on transforms already applied
-    hole.removeAttribute('transform');
-    C = duckCenter();
-    renderPortal();
-  }
-  function renderPortal() {
-    var s = base.s * pst.k;
-    var p0x = base.tx + C.x * base.s, p0y = base.ty + C.y * base.s;
-    var px = p0x + (PW / 2 - p0x) * pst.t, py = p0y + (PH / 2 - p0y) * pst.t;
-    var m = function (sc) { return 'matrix(' + sc + ',0,0,' + sc + ',' + (px - C.x * sc) + ',' + (py - C.y * sc) + ')'; };
-    word.setAttribute('transform', m(s));
-    edge.setAttribute('transform', m(s));
-    hole.setAttribute('transform', m(s * pst.open));
-  }
-  layoutPortal();
-  var edgeLen = 0; try { edgeLen = edge.getTotalLength(); } catch (e) {}
+  /* ---------- cinema bars ---------- */
+  var stage = document.getElementById('heroStage');
+  function barH() { var vw = window.innerWidth, vh = window.innerHeight; return vw < 760 ? Math.round(vh * 0.06) : Math.max(0, Math.round((vh - vw / 2.39) / 2)); }
+  var bar = { h: 0 };
+  function setBar() { stage.style.setProperty('--bar', bar.h + 'px'); }
 
-  /* ---------- intro on load: the yellow line draws the duck, then the window opens ---------- */
+  /* ---------- intro on load: the curtain of the film opens ---------- */
   function intro() {
-    if (reduce) { pst.open = 1; renderPortal(); return; }
-    var tl = gsap.timeline({ delay: 0.25 });
-    if (edgeLen) { edge.style.strokeDasharray = edgeLen; edge.style.strokeDashoffset = edgeLen; tl.to(edge.style, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut' }, 0); }
-    tl.from(word, { opacity: 0, duration: 0.9, ease: 'power2.out' }, 0.1)
-      .to(pst, { open: 1, duration: 1.1, ease: 'expo.out', onUpdate: renderPortal }, 1.0)
-      .from('#pCopy > *', { y: 26, opacity: 0, stagger: 0.09, duration: 0.9, ease: 'power3.out' }, 1.05)
-      .from('#nav', { y: -30, opacity: 0, duration: 0.9, ease: 'power3.out' }, 1.1);
+    var lines = gsap.utils.toArray('#heroH span'), words = gsap.utils.toArray('#heroH b');
+    if (reduce) { bar.h = barH(); setBar(); return; }
+    bar.h = window.innerHeight / 2; setBar();
+    gsap.set(lines, { '--hl': 0 }); gsap.set(words, { '--ty': '110%' });
+    gsap.set('.h-copy .eyebrow, .h-copy .cue', { opacity: 0, y: 16 });
+    var tl = gsap.timeline({ delay: 0.2 });
+    tl.to(bar, { h: barH, duration: 1.6, ease: 'expo.inOut', onUpdate: setBar }, 0)
+      .fromTo(cv, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'power3.out' }, 0)
+      .to(lines, { '--hl': 1, stagger: 0.12, duration: 0.55, ease: 'power3.inOut' }, 1.0)
+      .to(words, { '--ty': '0%', stagger: 0.12, duration: 0.7, ease: 'power3.out' }, 1.25)
+      .to('.h-copy .eyebrow, .h-copy .cue', { opacity: 1, y: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out' }, 1.5)
+      .from('#nav > *', { y: -30, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity' }, 1.4);
   }
 
-  window.addEventListener('resize', function () { sizeCanvas(); layoutPortal(); sizeRain(); });
+  window.addEventListener('resize', function () { sizeCanvas(); sizeRain(); if (!ScrollTrigger.isScrolling()) { bar.h = Math.min(bar.h, barH()); setBar(); } });
 
   /* ---------- rain in front of the lens: speed follows the scroll ---------- */
   var rain = document.getElementById('rain'), rx = rain.getContext('2d'), drops = [], rainOn = true, vel = 0;
@@ -200,45 +167,22 @@ document.body.classList.remove('no-js');
 
   if (reduce) { document.documentElement.classList.add('no-anim'); draw(0); buildTunnelStatic(); return; }
 
-  /* ---------- HERO: through the duck, down the street, into the duck ---------- */
-  var hudN = document.getElementById('hudN'), hudBar = document.getElementById('hudBar');
-  var kinL = gsap.utils.toArray('#kin span');
-  var barH = function () { var vw = window.innerWidth, vh = window.innerHeight; return vw < 760 ? vh * 0.07 : Math.max(0, (vh - vw / 2.39) / 2); };
-  // initial camera: the window in the logo looks at the walker with the umbrella
-  var CAM0 = (function () {
-    var vw = window.innerWidth, vh = window.innerHeight, mob = vw < 760;
-    var hx = base.tx + C.x * base.s, hy = base.ty + C.y * base.s;        // window centre on screen
-    var tx = mob ? 0.62 : 0.7, ty = mob ? 0.7 : 0.66;                      // walker in the frame (fraction of screen)
-    var sc = mob ? 1.8 : 1.75;
-    return { s: sc, x: (hx - vw / 2) - (tx * vw - vw / 2) * sc, y: (hy - vh / 2) - (ty * vh - vh / 2) * sc };
-  })();
-  gsap.set(kinL, { '--hl': 0 }); gsap.set('#kin b', { '--ty': '110%' });
+  /* ---------- HERO: the scroll is the camera; it ends inside the duck ---------- */
+  var hudBar = document.getElementById('hudBar');
   var fr = { f: 0 };
   var htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.7, invalidateOnRefresh: true,
-    onUpdate: function (s) { vel = s.getVelocity(); hudBar.style.height = (s.progress * 100) + '%'; hudN.textContent = String(Math.round(s.progress * 100)).padStart(2, '0'); },
+    onUpdate: function (s) { vel = s.getVelocity(); hudBar.style.height = (s.progress * 100) + '%'; },
     onToggle: function (s) { rainOn = s.isActive; if (!rainOn) rx.clearRect(0, 0, rain.width, rain.height); } } });
   htl
-    // 1. through the duck window
-    .to('#pCopy', { opacity: 0, y: -30, duration: 0.05, ease: 'power1.in' }, 0)
-    .to(edge, { opacity: 0, duration: 0.05 }, 0.02)
-    .to(pst, { k: 70, t: 1, duration: 0.2, ease: 'power3.in', onUpdate: renderPortal }, 0)
-    .fromTo(cv, { scale: CAM0.s, x: CAM0.x, y: CAM0.y, transformOrigin: '50% 50%' }, { scale: 1, x: 0, y: 0, duration: 0.22, ease: 'power2.inOut', immediateRender: true }, 0)
-    .set(portal, { autoAlpha: 0 }, 0.2)
-    // 2. cinema bars + the street
-    .fromTo('#barT, #barB', { height: 0 }, { height: barH, duration: 0.07, ease: 'power2.out' }, 0.17)
-    .to('.hero-hud', { opacity: 1, duration: 0.04 }, 0.2)
-    .to(fr, { f: N - 1, ease: 'none', duration: 0.62, onUpdate: function () { want = fr.f; draw(want); } }, 0.21)
-    // 3. the words, marker first then the type
-    .to(kinL, { '--hl': 1, stagger: 0.08, duration: 0.06, ease: 'power2.inOut' }, 0.3)
-    .to(gsap.utils.toArray('#kin b'), { '--ty': '0%', stagger: 0.08, duration: 0.06, ease: 'power3.out' }, 0.33)
-    .to(gsap.utils.toArray('#kin b'), { '--ty': '-110%', stagger: 0.02, duration: 0.05, ease: 'power2.in' }, 0.7)
-    .to(kinL, { '--hl': 0, stagger: 0.02, duration: 0.05, ease: 'power2.in' }, 0.73)
-    // 4. out through the duck on the facade
-    .to('#barT, #barB', { height: 0, duration: 0.06, ease: 'power2.in' }, 0.8)
-    .to('.hero-hud', { opacity: 0, duration: 0.04 }, 0.84)
-    .fromTo(cv, { scale: 1 }, { scale: 16, ease: 'power3.in', duration: 0.17, immediateRender: false,
-        onStart: function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); } }, 0.83)
-    .to('#heroY', { opacity: 1, duration: 0.05, ease: 'none' }, 0.95);
+    .to(gsap.utils.toArray('#heroH b'), { '--ty': '-110%', stagger: 0.02, duration: 0.07, ease: 'power2.in' }, 0.02)
+    .to(gsap.utils.toArray('#heroH span'), { '--hl': 0, stagger: 0.02, duration: 0.06, ease: 'power2.in' }, 0.06)
+    .to('.h-copy .eyebrow, .h-copy .cue', { opacity: 0, duration: 0.05 }, 0.02)
+    .to(fr, { f: N - 1, ease: 'none', duration: 0.76, onUpdate: function () { want = fr.f; draw(want); } }, 0.02)
+    .to(bar, { h: 0, duration: 0.08, ease: 'power2.in', onUpdate: setBar }, 0.72)
+    .to('.hero-hud', { opacity: 0, duration: 0.04 }, 0.76)
+    .fromTo(cv, { scale: 1 }, { scale: 16, ease: 'power3.in', duration: 0.2, immediateRender: false,
+        onStart: function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); } }, 0.78)
+    .to('#heroY', { opacity: 1, duration: 0.03, ease: 'none' }, 0.97);
   ScrollTrigger.addEventListener('refresh', function () { var p = duckScreen(); gsap.set(cv, { transformOrigin: p.x + 'px ' + p.y + 'px' }); });
 
   /* ---------- MANIFIESTO: words light up ---------- */
@@ -252,17 +196,11 @@ document.body.classList.remove('no-js');
   /* ---------- TUNNEL: fly through the objectives ---------- */
   var ITEMS = [
     { t: 'Verse profesional', s: 'Una imagen cuidada en cada publicación, para que te elijan con confianza.' },
-    { img: 'img/mock/vidrio-lluvia-colectivo.webp' },
     { t: 'Ordenar tus redes', s: 'Un perfil claro, con un estilo propio y un calendario que se cumple.', y: 1 },
-    { img: 'img/mock/tarjetas.webp' },
     { t: 'Posicionar tu marca', s: 'Que te reconozcan en la calle, en el feed y en los medios.' },
-    { img: 'img/mock/credencial.webp', v: 1 },
     { t: 'Generar confianza', s: 'Mostrar quién está detrás, cómo trabajás y lo que dicen tus clientes.' },
-    { img: 'img/mock/notebook.webp' },
     { t: 'Más consultas', s: 'Contenido pensado para que te escriban y te compren.', y: 1 },
-    { img: 'img/mock/papeleria.webp' },
     { t: 'Difundir lo que hacés', s: 'Tus actividades, eventos y proyectos, contados como se merecen.' },
-    { img: 'img/mock/cuaderno.webp' },
     { t: 'Crecer', s: 'Contenido constante y de calidad que acompaña tu crecimiento.', y: 1 }
   ];
   var world = document.getElementById('world'), panes = [], GAP = 1300;
@@ -281,32 +219,31 @@ document.body.classList.remove('no-js');
       }
       world.appendChild(el);
       var w = el.offsetWidth, h = el.offsetHeight;
-      var x = it.img ? side * (mob ? vw * 0.16 : vw * 0.2) : -w / 2;
-      var y = it.img ? (i % 4 === 1 ? -h * 0.95 : h * 0.05) : -h / 2;
+      var x = -w / 2;
+      var y = -h / 2;
       if (it.img) side = -side;
-      var z = -(i + 1) * GAP;
-      panes.push({ el: el, x: x - (it.img ? w / 2 : 0), y: y, z: z, word: !it.img });
-      gsap.set(el, { x: x - (it.img ? w / 2 : 0), y: y, z: z, opacity: 0 });
+      var z = -(i * GAP + 500);
+      panes.push({ el: el, x: x, y: y, z: z, word: !it.img });
+      gsap.set(el, { x: x, y: y, z: z, opacity: 0 });
     });
   }
   buildTunnel();
   var tunN = document.getElementById('tunN'), words = panes.filter(function (p) { return p.word; });
-  var cam = { z: 0 }, total = (ITEMS.length + 0.6) * GAP;
+  var cam = { z: 0 }, total = (ITEMS.length - 1) * GAP + 500;
   function renderTunnel() {
     gsap.set(world, { z: cam.z });
     var near = 0;
     panes.forEach(function (p) {
       var d = p.z + cam.z; // >0 means passed the camera
       var o;
-      if (d > 700) o = 0;
-      else if (d > 250) o = 1 - (d - 250) / 450;
-      else if (d < -2300) o = 0;
-      else if (d < -1300) o = (d + 2300) / 1000;
+      if (d > 320 || d < -1300) o = 0;
+      else if (d > 0) o = 1 - d / 320;
+      else if (d < -500) { o = (d + 1300) / 800; o = o * o; }
       else o = 1;
       p.el.style.opacity = o.toFixed(3);
       p.el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
     });
-    words.forEach(function (p, i) { if (p.z + cam.z > -900) near = i; });
+    var best = 1e9; words.forEach(function (p, i) { var ad = Math.abs(p.z + cam.z); if (ad < best) { best = ad; near = i; } });
     tunN.textContent = String(near + 1).padStart(2, '0');
   }
   gsap.to(cam, { z: total, ease: 'none', onUpdate: renderTunnel,
@@ -343,20 +280,17 @@ document.body.classList.remove('no-js');
   gsap.utils.toArray('.person').forEach(function (p) {
     var fr = p.querySelector('[data-frame]'), real = fr.querySelector('.real'), lbl = fr.querySelector('[data-lbl]'), btn = fr.querySelector('[data-swap]');
     var vid = fr.querySelector('video'), shown = false;
-    function setLbl(toon) { lbl.textContent = toon ? 'Personaje crearte' : 'Foto real'; btn.textContent = toon ? 'Ver foto' : 'Ver personaje'; shown = toon; if (toon) playV(); }
-    function playV() {
+        function playV() {
       if (!vid) return;
       if (!vid.src && vid.dataset.src) { vid.src = vid.dataset.src; vid.addEventListener('error', function () { vid.removeAttribute('src'); vid = null; }, { once: true }); }
       if (vid) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
     }
-    var st = gsap.fromTo(real, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', ease: 'none',
-      scrollTrigger: { trigger: fr, start: 'top 30%', end: 'top -15%', scrub: 0.6,
-        onUpdate: function (s) { var t = s.progress > 0.5; if (t !== shown) setLbl(t); } } });
+    function setLbl2(photo) { lbl.textContent = photo ? 'Foto real' : 'Personaje crearte'; btn.textContent = photo ? 'Ver personaje' : 'Ver foto real'; shown = photo; }
+    ScrollTrigger.create({ trigger: fr, start: 'top 85%', end: 'bottom 15%', onToggle: function (s) { if (s.isActive) playV(); else if (vid) vid.pause(); } });
     btn.addEventListener('click', function () {
-      var toon = !shown;
-      st.scrollTrigger.disable(false);
-      gsap.to(real, { clipPath: toon ? 'inset(0% 0% 100% 0%)' : 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power3.inOut' });
-      setLbl(toon);
+      var photo = !shown;
+      gsap.to(real, { clipPath: photo ? 'inset(0% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'power3.inOut' });
+      setLbl2(photo);
     });
     gsap.from(p.querySelectorAll('.who h4 .ln>span'), { yPercent: 105, stagger: 0.08, duration: 1, ease: 'power4.out', scrollTrigger: { trigger: p, start: 'top 70%' } });
     gsap.from(p.querySelectorAll('.who p, .who .chips li, .who .ig'), { y: 24, opacity: 0, stagger: 0.04, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 65%' } });
@@ -368,7 +302,6 @@ document.body.classList.remove('no-js');
     el.innerHTML = el.textContent.trim().split(/\s+/).map(function (w) { return '<span class="ln" style="display:inline-block"><span style="display:inline-block">' + w + '</span></span>'; }).join(' ');
     gsap.from(el.querySelectorAll('.ln>span'), { yPercent: 110, stagger: 0.025, duration: 0.9, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 78%' } });
   });
-  gsap.from('.mv .goal', { opacity: 0, y: 40, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.mv .goal', start: 'top 85%' } });
 
   /* ---------- PACKS: the deck stacks ---------- */
   var cards = gsap.utils.toArray('.card');
@@ -406,11 +339,17 @@ document.body.classList.remove('no-js');
 
   /* the floating WhatsApp steps aside where the page has its own button */
   var fab = document.querySelector('.fab');
-  ScrollTrigger.create({ trigger: '.close', start: 'top 60%', end: 'max', onToggle: function (s) { fab.classList.toggle('off', s.isActive); } });
+  ScrollTrigger.create({ trigger: '.close', start: 'top 60%', onEnter: function () { fab.classList.add('off'); }, onLeaveBack: function () { fab.classList.remove('off'); } });
 
+  var heroEl = document.getElementById('hero');
   /* nav logo goes white over dark scenes */
-  [['#eqIntro', function () { var el = document.getElementById('eqIntro'); return 'top+=' + Math.round((el.offsetHeight - innerHeight) * 0.79) + ' top'; }], ['.mv', 'bottom 40px'], ['footer', 'bottom top']].forEach(function (d) {
-    ScrollTrigger.create({ trigger: d[0], start: 'top 40px', end: d[1], invalidateOnRefresh: true, onToggle: function (s) { nav.classList.toggle('dark', s.isActive); } });
+  [['#hero', function () { return 'top top'; }, function () { return 'top+=' + Math.round((heroEl.offsetHeight - innerHeight) * 0.93) + ' top'; }], ['#eqIntro', function () { var el = document.getElementById('eqIntro'); return 'top+=' + Math.round((el.offsetHeight - innerHeight) * 0.79) + ' top'; }], ['.mv', 'bottom 40px'], ['footer', 'bottom top']].forEach(function (d) {
+    ScrollTrigger.create({ trigger: d[0], start: d.length > 2 ? d[1] : 'top 40px', end: d.length > 2 ? d[2] : d[1], invalidateOnRefresh: true, onToggle: function (s) { nav.classList.toggle('dark', s.isActive); } });
+  });
+
+  /* over yellow scenes the nav logo goes solid black so the duck never disappears */
+  [['#hero', function () { return 'top+=' + Math.round((heroEl.offsetHeight - innerHeight) * 0.93) + ' top'; }, '.mani', 'bottom 40px'], ['.close', 'top 40px', '.close', 'bottom 40px']].forEach(function (d) {
+    ScrollTrigger.create({ trigger: d[0], start: d[1], endTrigger: d[2], end: d[3], invalidateOnRefresh: true, onToggle: function (s) { nav.classList.toggle('yel', s.isActive); } });
   });
 
   function buildTunnelStatic() {}
