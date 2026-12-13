@@ -250,77 +250,97 @@ document.body.classList.remove('no-js');
      .from('#maniSub', { opacity: 0, y: 30, duration: 0.2 }, 0.62)
      .fromTo('#maniDuck', { x: function () { return -window.innerWidth; }, rotation: -8 }, { x: 0, rotation: 0, ease: 'power2.out', duration: 0.5 }, 0.35);
 
-  /* ---------- OBJETIVOS: cinema type. Each word assembles from depth, gets marked, then breaks into the lens ---------- */
+  /* ---------- OBJETIVOS: one continuous shot. Each objective is a world of colour with its word cut out;
+     the camera dives into a letter and comes out in the next world ---------- */
   var ITEMS = [
     { t: 'Verse profesional', s: 'Una imagen cuidada en cada publicación, para que te elijan con confianza.' },
-    { t: 'Ordenar tus redes', s: 'Un perfil claro, con un estilo propio y un calendario que se cumple.', y: 1 },
+    { t: 'Ordenar tus redes', s: 'Un perfil claro, con un estilo propio y un calendario que se cumple.' },
     { t: 'Posicionar tu marca', s: 'Que te reconozcan en la calle, en el feed y en los medios.' },
-    { t: 'Generar confianza', s: 'Mostrar quién está detrás, cómo trabajás y lo que dicen tus clientes.', y: 1 },
+    { t: 'Generar confianza', s: 'Mostrar quién está detrás, cómo trabajás y lo que dicen tus clientes.' },
     { t: 'Más consultas', s: 'Contenido pensado para que te escriban y te compren.' },
-    { t: 'Difundir lo que hacés', s: 'Tus actividades, eventos y proyectos, contados como se merecen.', y: 1 },
+    { t: 'Difundir lo que hacés', s: 'Tus actividades, eventos y proyectos, contados como se merecen.' },
     { t: 'Crecer', s: 'Contenido constante y de calidad que acompaña tu crecimiento.' }
   ];
-  var world = document.getElementById('world'), cards = [];
-  function rnd(a, b) { return a + Math.random() * (b - a); }
+  // every world shows the next one through its letters: always a strong pair (night / paper / yellow)
+  var A = { bg: '#121315', ink: '#FDFCFC' }, Pp = { bg: '#F3F1EE', ink: '#121315' }, Y = { bg: '#FFCC00', ink: '#121315' };
+  var WORLDS = [A, Pp, A, Y, A, Pp, A];   // the stage behind the last world is yellow
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var world = document.getElementById('world'), tunStage = document.getElementById('tunStage'), tunHead = document.querySelector('.tun-head'), tunCount = document.querySelector('.tun-count');
+  var layers = [];
+  function lines(t, mob) {
+    var w = t.toUpperCase().split(' ');
+    if (!mob || t.length <= 11 || w.length < 2) return [w.join(' ')];
+    var best = null; // two balanced lines
+    for (var k = 1; k < w.length; k++) { var a = w.slice(0, k).join(' '), b = w.slice(k).join(' '), d = Math.abs(a.length - b.length); if (!best || d < best.d) best = { d: d, l: [a, b] }; }
+    return best.l;
+  }
   function buildTunnel() {
-    world.innerHTML = ''; cards = [];
-    ITEMS.forEach(function (it) {
-      var el = document.createElement('div');
-      el.className = 'cine' + (it.y ? ' y' : '');
-      var letters = [];
-      var html = it.t.split(' ').map(function (w) {
-        return '<span class="tk"><i class="mk"></i>' + w.split('').map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</span>';
-      }).join(' ');
-      el.innerHTML = '<div class="ct">' + html + '</div><p class="cs"><span>' + it.s + '</span></p>';
-      world.appendChild(el);
-      el.querySelectorAll('.ct b').forEach(function (b, j, all) {
-        var k = j / Math.max(1, all.length - 1);
-        letters.push({ el: b, d: k * 0.14, inn: { x: rnd(-60, 60), y: rnd(-260, 260), z: rnd(-2600, -900), rx: rnd(-110, 110), ry: rnd(-70, 70) },
-          out: { x: (k - 0.5) * rnd(500, 1100), y: rnd(-420, 420), z: rnd(500, 820), rz: rnd(-40, 40) }, d2: rnd(0, 0.08) });
-      });
-      cards.push({ el: el, L: letters, mk: el.querySelectorAll('.mk'), cs: el.querySelector('.cs span') });
+    var W = tunStage.clientWidth, H = tunStage.clientHeight, mob = W < 760;
+    world.innerHTML = ''; layers = [];
+    ITEMS.forEach(function (it, i) {
+      var L = document.createElement('div'); L.className = 'zl'; L.style.zIndex = 50 - i;
+      var svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
+      var id = 'zm' + i;
+      svg.innerHTML = '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><rect width="' + W + '" height="' + H + '" fill="#fff"/><text class="zt" fill="#000" fill-opacity="0" text-anchor="middle"></text></mask></defs>' +
+        '<rect width="' + W + '" height="' + H + '" fill="' + WORLDS[i].bg + '" mask="url(#' + id + ')"/>';
+      L.appendChild(svg);
+      var sub = document.createElement('p'); sub.className = 'zs'; sub.style.color = WORLDS[i].ink; sub.textContent = it.s; L.appendChild(sub);
+      world.appendChild(L);
+      var tx = svg.querySelector('.zt'), ls = lines(it.t, mob), fs = 100;
+      tx.setAttribute('font-size', fs);
+      ls.forEach(function (ln) { var sp = document.createElementNS(SVGNS, 'tspan'); sp.textContent = ln; sp.setAttribute('x', W / 2); tx.appendChild(sp); });
+      // fit: widest line to 90% of the width, block to 62% of the height
+      var spans = tx.querySelectorAll('tspan'), wmax = 0;
+      spans.forEach(function (sp) { wmax = Math.max(wmax, sp.getComputedTextLength()); });
+      fs = Math.min(fs * (W * (mob ? 0.92 : 0.9)) / wmax, H * 0.62 / (ls.length * 0.9));
+      tx.setAttribute('font-size', fs.toFixed(1));
+      var lh = fs * 0.9, top = H / 2 - (ls.length * lh) / 2 + fs * 0.74 - (mob ? H * 0.04 : H * 0.03);
+      spans.forEach(function (sp, k) { sp.setAttribute('y', (top + k * lh).toFixed(1)); });
+      // the letter we dive into: an I if there is one, otherwise a letter with a straight stem
+      var str = ls.join(''), idx = -1, frac = 0.5;
+      for (var c = 0; c < str.length; c++) if (str[c] === 'I') { idx = c; break; }
+      if (idx < 0) { for (c = 0; c < str.length; c++) if ('EDNLRPBFHMK'.indexOf(str[c]) > -1) { idx = c; frac = 0.2; break; } }
+      var ex = tx.getExtentOfChar(Math.max(0, idx));
+      var o = { x: ex.x + ex.width * frac, y: ex.y + ex.height * 0.56 };
+      L.style.transformOrigin = o.x.toFixed(1) + 'px ' + o.y.toFixed(1) + 'px';
+      layers.push({ el: L, tx: tx, sub: sub, last: i === ITEMS.length - 1 });
     });
   }
-  buildTunnel();
-  var tunN = document.getElementById('tunN'), tunSeg = { p: 0 };
-  function eo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }       // expo out
-  function ei(t) { return t * t * t; }                                     // cubic in
+  var tunN = document.getElementById('tunN'), tunSeg = { p: 0 }, tunActive = -1;
+  function ei(t) { return t * t * t * t; }
+  function eo(t) { return 1 - Math.pow(1 - t, 3); }
   function cl(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
   function renderTunnel() {
-    var n = cards.length, P = tunSeg.p * n, active = Math.min(n - 1, Math.floor(P));
-    cards.forEach(function (c, i) {
-      var p = P - i; // local 0..1 while this word owns the screen
-      if (p < -0.05 || p > 1.05) { if (c.el.style.visibility !== 'hidden') c.el.style.visibility = 'hidden'; return; }
-      c.el.style.visibility = 'visible';
-      var last = i === n - 1;
-      c.L.forEach(function (l) {
-        var a = eo(cl((p - l.d) / 0.34)), o = last ? 0 : ei(cl((p - 0.74 - l.d2) / 0.22));
-        var x = l.inn.x * (1 - a) + l.out.x * o, y = l.inn.y * (1 - a) + l.out.y * o, z = l.inn.z * (1 - a) + l.out.z * o;
-        var op = a * (1 - o);
-        l.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(0) + 'px) rotateX(' + (l.inn.rx * (1 - a)).toFixed(1) + 'deg) rotateY(' + (l.inn.ry * (1 - a)).toFixed(1) + 'deg) rotate(' + (l.out.rz * o).toFixed(1) + 'deg)';
-        l.el.style.opacity = op.toFixed(3);
-      });
-      // the marker sweeps in from the left, and leaves to the right
-      var mIn = eo(cl((p - 0.5) / 0.12)), mOut = last ? 0 : cl((p - 0.7) / 0.06);
-      c.el.classList.toggle('on', mIn > 0.45 && mOut < 0.5);
-      c.mk.forEach(function (m, k) {
-        var sh = k * 0.03, a = eo(cl((p - 0.5 - sh) / 0.12));
-        m.style.transformOrigin = mOut > 0 ? '100% 50%' : '0 50%';
-        m.style.transform = 'translateZ(-2px) scaleX(' + (mOut > 0 ? 1 - mOut : a).toFixed(3) + ')';
-      });
-      // the line under it: a slit that opens
-      var sIn = eo(cl((p - 0.54) / 0.12)), sOut = last ? 0 : cl((p - 0.7) / 0.06);
-      c.cs.style.opacity = (Math.min(1, sIn * 4) * (1 - sOut)).toFixed(3);
-      c.cs.style.clipPath = 'inset(0 ' + ((1 - sIn) * 100).toFixed(1) + '% 0 ' + (sOut * 100).toFixed(1) + '%)';
-      c.cs.style.transform = 'translateY(' + ((1 - sIn) * 14).toFixed(1) + 'px)';
+    if (!layers.length) return;
+    var n = layers.length, P = tunSeg.p * n, act = Math.min(n - 1, Math.floor(P));
+    layers.forEach(function (Ly, i) {
+      var p = P - i;
+      if (p > 1 && !Ly.last) { Ly.el.style.visibility = 'hidden'; return; }   // already flown through
+      if (p < -1.05) { Ly.el.style.visibility = 'hidden'; return; }           // too far behind to be seen
+      Ly.el.style.visibility = 'visible';
+      // the word is cut in as soon as we arrive in this world
+      var w = i === 0 ? 1 : eo(cl(p / 0.14));
+      Ly.tx.setAttribute('fill-opacity', w.toFixed(3));
+      // dive: hold, then accelerate into the letter
+      var z = Ly.last ? 0 : ei(cl((p - 0.5) / 0.5)), arrive = i === 0 ? 0 : (1 - eo(cl(p / 0.16))) * 0.18;
+      var sc = 1 + arrive + z * 90;
+      Ly.el.style.transform = 'scale(' + sc.toFixed(4) + ')';
+      var so = cl((p - 0.12) / 0.1) * (Ly.last ? 1 : 1 - cl((p - 0.44) / 0.06));
+      Ly.sub.style.opacity = so.toFixed(3);
+      Ly.sub.style.transform = 'translate(-50%,' + ((1 - cl((p - 0.12) / 0.1)) * 18).toFixed(1) + 'px)';
     });
-    tunN.textContent = String(active + 1).padStart(2, '0');
+    if (act !== tunActive) {
+      tunActive = act; tunN.textContent = String(act + 1).padStart(2, '0');
+      tunCount.style.color = WORLDS[act].ink;
+    }
+    tunHead.style.opacity = (1 - cl((P - 0.3) / 0.15)).toFixed(3);
   }
+  function tunInit() { buildTunnel(); renderTunnel(); }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { tunInit(); ScrollTrigger.refresh(); });
   gsap.to(tunSeg, { p: 1, ease: 'none', onUpdate: renderTunnel,
     scrollTrigger: { trigger: '.tunnel', start: 'top top', end: 'bottom bottom', scrub: 0.35, invalidateOnRefresh: true } });
-  renderTunnel();
-  ScrollTrigger.addEventListener('refreshInit', function () { buildTunnel(); renderTunnel(); });
-  gsap.from('.tun-head', { opacity: 0, y: 30, scrollTrigger: { trigger: '.tunnel', start: 'top 60%', end: 'top top', scrub: true } });
+  var tunW = 0;
+  ScrollTrigger.addEventListener('refreshInit', function () { if (tunStage.clientWidth !== tunW || !layers.length) { tunW = tunStage.clientWidth; tunInit(); } });
 
   /* ---------- EQUIPO: zoom into the letter ---------- */
   var mask = document.getElementById('eqMask'), eqL = gsap.utils.toArray('#eq-h span');
@@ -368,6 +388,21 @@ document.body.classList.remove('no-js');
   });
 
   /* ---------- MISIÓN / VISIÓN ---------- */
+  /* ---------- VISIÓN: a title crawl. One line travels the screen with the scroll; the key words are marked as they cross the centre ---------- */
+  var mvLine = document.getElementById('mvLine'), mvKeys = gsap.utils.toArray('#mvLine .k');
+  var mvT = gsap.timeline({ scrollTrigger: { trigger: '.mv', start: 'top top', end: 'bottom bottom', scrub: 0.35, invalidateOnRefresh: true },
+    onUpdate: function () {
+      var mid = window.innerWidth * 0.58;
+      mvKeys.forEach(function (k) {
+        var r = k.getBoundingClientRect(), a = Math.max(0, Math.min(1, (mid - r.left) / (r.width * 0.9)));
+        k.firstChild.style.transform = 'scaleX(' + a.toFixed(3) + ')';
+        k.classList.toggle('on', a > 0.97);
+      });
+    } });
+  mvT.fromTo(mvLine, { x: 0 }, { x: function () { return -(mvLine.scrollWidth - window.innerWidth * 0.35); }, ease: 'none', duration: 1 }, 0)
+     .fromTo('#mvGhost', { xPercent: -38, scale: 1.08 }, { xPercent: -62, scale: 1, ease: 'none', duration: 1 }, 0)
+     .fromTo('#mvBar', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1 }, 0);
+
   document.querySelectorAll('[data-lines]').forEach(function (el) {
     el.innerHTML = el.textContent.trim().split(/\s+/).map(function (w) { return '<span class="ln" style="display:inline-block"><span style="display:inline-block">' + w + '</span></span>'; }).join(' ');
     gsap.from(el.querySelectorAll('.ln>span'), { yPercent: 110, stagger: 0.025, duration: 0.9, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 78%' } });
