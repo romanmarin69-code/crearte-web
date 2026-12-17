@@ -6,18 +6,36 @@ document.body.classList.remove('no-js');
   'use strict';
   /* ---------- config ---------- */
   var CONFIG = {
-    whatsapp: '',            // número con código de país, ej. '5493442000000'. Vacío = los botones no redirigen todavía.
-    msg: '¡Hola crearte! Vengo de la web y quiero hacer una consulta.'
+    // WhatsApp de cada persona (código de país 54 + 9 + característica sin 0 + número sin 15)
+    people: {
+      emilia: { nombre: 'Emilia', tel: '5493434703818' },
+      pablo: { nombre: 'Pablo', tel: '5491168098288' }
+    }
   };
   var yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
 
+  /* every general WhatsApp button opens a chooser: Emilia or Pablo */
+  var pick = document.getElementById('waPick'), planEl = document.getElementById('waPlan'), lastBtn = null;
+  function waHref(who, plan) {
+    var p = CONFIG.people[who];
+    var text = plan ? '¡Hola ' + p.nombre + '! Vengo de la web de crearte y quiero el Pack ' + plan + '.' : '¡Hola ' + p.nombre + '! Vengo de la web de crearte y quiero hacer una consulta.';
+    return 'https://wa.me/' + p.tel + '?text=' + encodeURIComponent(text);
+  }
+  function openPick(plan) {
+    pick.querySelectorAll('[data-wa-to]').forEach(function (a) { a.href = waHref(a.getAttribute('data-wa-to'), plan); });
+    planEl.hidden = !plan; planEl.textContent = plan ? 'Consulta por el Pack ' + plan + '.' : '';
+    if (typeof pick.showModal === 'function') { pick.showModal(); if (lenis) lenis.stop(); }
+    else { window.open(waHref('emilia', plan), '_blank', 'noopener'); }
+  }
+  function closePick() { if (pick.open) pick.close(); }
+  if (pick) {
+    pick.addEventListener('close', function () { if (lenis) lenis.start(); if (lastBtn) lastBtn.focus(); });
+    pick.addEventListener('click', function (e) { if (e.target === pick) closePick(); });
+    pick.querySelector('[data-wa-close]').addEventListener('click', closePick);
+    pick.querySelectorAll('[data-wa-to]').forEach(function (a) { a.addEventListener('click', function () { setTimeout(closePick, 150); }); });
+  }
   document.querySelectorAll('[data-wa]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (!CONFIG.whatsapp) return;
-      var plan = b.getAttribute('data-plan');
-      var text = plan ? '¡Hola crearte! Quiero el Pack ' + plan + '.' : CONFIG.msg;
-      window.open('https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
-    });
+    b.addEventListener('click', function () { lastBtn = b; openPick(b.getAttribute('data-plan')); });
   });
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
