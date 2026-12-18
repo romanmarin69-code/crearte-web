@@ -562,8 +562,9 @@ document.body.classList.remove('no-js');
      .from('.close .end > *', { y: 40, opacity: 0, stagger: 0.1, duration: 0.2 }, 0.35);
 
   /* the floating WhatsApp steps aside where the page has its own button */
-  var fab = document.querySelector('.fab');
-  ScrollTrigger.create({ trigger: '.close', start: 'top 60%', onEnter: function () { fab.classList.add('off'); }, onLeaveBack: function () { fab.classList.remove('off'); } });
+  var fabs = document.querySelectorAll('.fab');
+  function fabOff(on) { fabs.forEach(function (f) { f.classList.toggle('off', on); }); }
+  ScrollTrigger.create({ trigger: '.close', start: 'top 60%', onEnter: function () { fabOff(true); }, onLeaveBack: function () { fabOff(false); } });
 
   var heroEl = document.getElementById('hero');
   /* nav logo goes white over dark scenes */
